@@ -1,0 +1,114 @@
+{% extends 'intelligence_base.html' %}
+
+{% block intelligence_content %}
+
+<h2 class="mb-4">Crime Trends</h2>
+
+<div class="card">
+
+    <div class="card-header bg-primary text-white">
+
+        Crime Type Trends
+
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-bordered">
+
+            <thead>
+
+                <tr>
+                    <th>Crime Type</th>
+                    <th>Total Cases</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for item in trend_data %}
+
+                <tr>
+                    <td>{{ item.crime_type }}</td>
+                    <td>{{ item.total }}</td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="2" class="text-center">
+                        No Data Available
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="card mt-4">
+
+    <div class="card-header bg-success text-white">
+
+        Crime Trend Chart
+
+    </div>
+
+    <div class="card-body">
+
+        <canvas id="trendChart"></canvas>
+
+    </div>
+
+</div>
+
+<script>
+
+const trendLabels = [
+
+{% for item in trend_data %}
+    "{{ item.crime_type }}",
+{% endfor %}
+
+];
+
+const trendValues = [
+
+{% for item in trend_data %}
+    {{ item.total }},
+{% endfor %}
+
+];
+
+const trendCtx = document.getElementById("trendChart");
+
+if (trendCtx && typeof Chart !== "undefined") {
+
+    new Chart(trendCtx, {
+
+        type: "bar",
+
+        data: {
+
+            labels: trendLabels,
+
+            datasets: [{
+                label: "Total Crimes",
+                data: trendValues
+            }]
+
+        }
+
+    });
+
+}
+
+</script>
+
+{% endblock %}

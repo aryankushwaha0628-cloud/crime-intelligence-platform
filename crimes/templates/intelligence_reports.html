@@ -1,0 +1,66 @@
+{% extends 'intelligence_base.html' %}
+
+{% block intelligence_content %}
+
+<h2 class="mb-4">Intelligence Report</h2>
+
+<div class="card">
+
+    <div class="card-header bg-dark text-white">
+        Automated Crime Intelligence Summary
+    </div>
+
+    <div class="card-body">
+
+        <p>
+            <strong>Total Crimes:</strong>
+            {{ total_crimes }}
+        </p>
+
+        <p>
+            <strong>Active Cases:</strong>
+            {{ active_cases }}
+        </p>
+
+        <p>
+            <strong>High Severity Cases:</strong>
+            {{ high_severity }}
+        </p>
+
+        <p>
+            <strong>Most Affected Area:</strong>
+
+            {% if top_area %}
+                {{ top_area.area }}
+                ({{ top_area.total }} crimes)
+            {% else %}
+                No Data
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>Most Common Crime Type:</strong>
+
+            {% if top_crime_type %}
+                {{ top_crime_type.crime_type }}
+                ({{ top_crime_type.total }} cases)
+            {% else %}
+                No Data
+            {% endif %}
+        </p>
+
+        <hr>
+
+        <h5>Recommendation</h5>
+
+        <p>
+            Increase surveillance in high-risk areas and
+            prioritize investigation of High and Critical
+            severity crimes.
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

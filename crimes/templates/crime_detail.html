@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Crime Details</h2>
+
+<div class="card mt-4">
+
+    <div class="card-body">
+
+        <h4>{{ crime.title }}</h4>
+
+        <hr>
+
+        <p><strong>Crime ID:</strong> {{ crime.crime_id }}</p>
+
+        <p><strong>Crime Type:</strong> {{ crime.crime_type }}</p>
+
+        <p><strong>Area:</strong> {{ crime.area }}</p>
+
+        <p><strong>Date:</strong> {{ crime.date }}</p>
+
+        <p><strong>Status:</strong> {{ crime.status }}</p>
+        <p>
+
+        <p><strong>Severity:</strong> {{ crime.severity }}</p>
+    <strong>Assigned Officer:</strong>
+    {{ crime.assigned_officer }}
+</p>
+
+<p>
+    <strong>Suspects:</strong>
+</p>
+
+<ul>
+    {% for suspect in crime.suspects.all %}
+        <li>
+            {{ suspect.name }}
+        </li>
+    {% empty %}
+        <li>No suspects assigned.</li>
+    {% endfor %}
+</ul>
+
+
+        <hr>
+
+        <h5>Description</h5>
+
+        <p>{{ crime.description }}</p>
+
+        <a href="{% url 'edit_crime' crime.id %}"
+           class="btn btn-warning">
+           Edit Crime
+        </a>
+
+        <a href="{% url 'delete_crime' crime.id %}"
+   class="btn btn-danger">
+   Delete Crime
+</a>
+
+    </div>
+
+</div>
+
+{% endblock %}

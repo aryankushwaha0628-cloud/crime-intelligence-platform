@@ -1,0 +1,147 @@
+{% extends 'dashboard_base.html' %}
+
+{% block dashboard_content %}
+
+<h2 class="mb-4">All Crime Records</h2>
+<div class="mb-3">
+
+    <a href="{% url 'import_csv' %}"
+       class="btn btn-success">
+
+        Import CSV
+
+    </a>
+
+</div>
+
+<div class="card shadow">
+
+    <div class="card-body">
+
+        <form method="GET" class="row mb-4">
+
+            <div class="col-md-4">
+                <input
+                    type="text"
+                    name="search"
+                    class="form-control"
+                    placeholder="Search Crime ID, Title, Area..."
+                    value="{{ request.GET.search }}">
+            </div>
+
+            <div class="col-md-3">
+                <select name="status" class="form-control">
+
+                    <option value="">All Status</option>
+
+                    <option value="Active"
+                        {% if request.GET.status == "Active" %}
+                            selected
+                        {% endif %}>
+                        Active
+                    </option>
+
+                    <option value="Pending"
+                        {% if request.GET.status == "Pending" %}
+                            selected
+                        {% endif %}>
+                        Pending
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <button
+                    type="submit"
+                    class="btn btn-primary w-100">
+                    Filter
+                </button>
+            </div>
+
+        </form>
+
+        <table class="table table-bordered table-striped">
+
+            <thead>
+
+                <tr>
+                    <th>Crime ID</th>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Area</th>
+                    <th>Status</th>
+                    <th>Severity</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for crime in crimes %}
+
+                <tr>
+
+                    <td>
+                        <a href="{% url 'crime_detail' crime.id %}">
+                            {{ crime.crime_id }}
+                        </a>
+                    </td>
+
+                    <td>{{ crime.title }}</td>
+
+                    <td>{{ crime.crime_type }}</td>
+
+                    <td>{{ crime.area }}</td>
+
+                    <td>{{ crime.status }}</td>
+
+                    <td>
+
+                        {% if crime.severity == "Critical" %}
+                            <span class="badge bg-danger">
+                                Critical
+                            </span>
+
+                        {% elif crime.severity == "High" %}
+                            <span class="badge bg-warning text-dark">
+                                High
+                            </span>
+
+                        {% elif crime.severity == "Medium" %}
+                            <span class="badge bg-info">
+                                Medium
+                            </span>
+
+                        {% else %}
+                            <span class="badge bg-success">
+                                Low
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="6" class="text-center">
+                        No Crime Records Found
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

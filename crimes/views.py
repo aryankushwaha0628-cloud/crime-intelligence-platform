@@ -1,0 +1,482 @@
+
+
+
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from django.db.models import Q, Count
+
+from .models import Crime, Officer, Suspect
+from .forms import CrimeForm
+from django.db.models.functions import ExtractMonth
+
+import pandas as pd
+
+from .forms import CSVImportForm
+
+
+def dashboard(request):
+
+    crimes = Crime.objects.all()
+
+    total_crimes = crimes.count()
+
+    active_cases = crimes.filter(status="Active").count()
+
+    pending_cases = crimes.filter(status="Pending").count()
+
+    crime_areas = crimes.values("area").distinct().count()
+    
+    crime_type_data = (
+    Crime.objects
+    .values("crime_type")
+    .annotate(total=Count("id"))
+    )
+    
+    top_areas = (
+    Crime.objects
+    .values("area")
+    .annotate(total=Count("id"))
+    .order_by("-total")
+    )
+    
+    for area in top_areas:
+
+       if area["total"] >= 8:
+        area["risk"] = "High"
+        area["density"] = "High Density"
+
+       elif area["total"] >= 4:
+        area["risk"] = "Medium"
+        area["density"] = "Medium Density"
+
+       else:
+        area["risk"] = "Low"
+        area["density"] = "Low Density"
+    
+    status_data = (
+    Crime.objects
+    .values("status")
+    .annotate(total=Count("id"))
+  )
+    
+    officer_data = (
+    Officer.objects
+    .annotate(total_cases=Count("crime"))
+   )
+    
+    total_officers = Officer.objects.count()
+
+    total_suspects = Suspect.objects.count()
+    
+    top_hotspots = (
+    Crime.objects
+    .values("area")
+    .annotate(total=Count("id"))
+    .order_by("-total")
+    )
+    
+    high_severity_crimes = Crime.objects.filter(
+    severity__in=["High", "Critical"]
+    ).order_by("-id")[:5]
+
+    context = {
+        "total_crimes": total_crimes,
+        "active_cases": active_cases,
+        "pending_cases": pending_cases,
+        "crime_areas": crime_areas,
+        "crimes": crimes.order_by("-id")[:5],
+        "crime_type_data": crime_type_data,
+        "top_areas": top_areas,
+        "status_data": status_data,
+        "officer_data": officer_data,
+        "total_officers": total_officers,
+        "total_suspects": total_suspects,
+        "top_hotspots": top_hotspots,
+        "high_severity_crimes": high_severity_crimes,
+        
+        
+    }
+
+    return render(request, "dashboard.html", context)
+
+
+def add_crime(request):
+
+    if request.method == "POST":
+        form = CrimeForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(
+                request,
+                "Crime record saved successfully!"
+            )
+
+            return redirect("dashboard")
+
+        else:
+            print(form.errors)
+
+    else:
+        form = CrimeForm()
+
+    return render(
+        request,
+        "add_crime.html",
+        {"form": form}
+    )
+    
+from django.db.models import Q
+    
+def crime_detail(request, crime_id):
+
+    crime = Crime.objects.get(id=crime_id)
+
+    return render(
+        request,
+        "crime_detail.html",
+        {"crime": crime}
+    )
+    
+def edit_crime(request, crime_id):
+
+    crime = Crime.objects.get(id=crime_id)
+
+    if request.method == "POST":
+
+        form = CrimeForm(
+            request.POST,
+            instance=crime
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                "Crime updated successfully!"
+            )
+
+            return redirect(
+                "crime_detail",
+                crime_id=crime.id
+            )
+
+    else:
+
+        form = CrimeForm(instance=crime)
+
+    return render(
+        request,
+        "edit_crime.html",
+        {"form": form}
+    )
+    
+def delete_crime(request, crime_id):
+
+    crime = Crime.objects.get(id=crime_id)
+
+    if request.method == "POST":
+
+        crime.delete()
+
+        messages.success(
+            request,
+            "Crime record deleted successfully!"
+        )
+
+        return redirect("crime_list")
+
+    return render(
+        request,
+        "delete_crime.html",
+        {"crime": crime}
+    )
+    
+def crime_list(request):
+
+    search = request.GET.get("search")
+    status = request.GET.get("status")
+
+    crimes = Crime.objects.all().order_by("-id")
+
+    if search:
+        crimes = crimes.filter(
+            Q(crime_id__icontains=search) |
+            Q(title__icontains=search) |
+            Q(area__icontains=search) |
+            Q(status__icontains=search)
+        )
+
+    if status:
+        crimes = crimes.filter(status=status)
+
+    return render(
+        request,
+        "crime_list.html",
+        {"crimes": crimes}
+    )
+    
+def officer_list(request):
+
+    officers = Officer.objects.all()
+
+    return render(
+        request,
+        "officer_list.html",
+        {"officers": officers}
+    )
+    
+def suspect_list(request):
+
+    suspects = Suspect.objects.all()
+
+    return render(
+        request,
+        "suspect_list.html",
+        {"suspects": suspects}
+    )
+    
+def suspect_detail(request, suspect_id):
+
+    suspect = Suspect.objects.get(id=suspect_id)
+
+    linked_crimes = Crime.objects.filter(
+        suspects=suspect
+    )
+
+    return render(
+        request,
+        "suspect_detail.html",
+        {
+            "suspect": suspect,
+            "linked_crimes": linked_crimes
+        }
+    )
+    
+def crime_map(request):
+
+    crimes = Crime.objects.exclude(
+        latitude__isnull=True
+    ).exclude(
+        longitude__isnull=True
+    )
+
+    return render(
+        request,
+        "crime_map.html",
+        {
+            "crimes": crimes
+        }
+    )
+    
+def alerts(request):
+
+    alert_crimes = Crime.objects.filter(
+        severity__in=["High", "Critical"]
+    ).order_by("-id")
+
+    return render(
+        request,
+        "alerts.html",
+        {
+            "alert_crimes": alert_crimes
+        }
+    )
+
+
+def crime_trends(request):
+
+    trend_data = (
+        Crime.objects
+        .values("crime_type")
+        .annotate(total=Count("id"))
+        .order_by("-total")
+    )
+
+    return render(
+        request,
+        "crime_trends.html",
+        {
+            "trend_data": trend_data
+        }
+    )
+
+
+def monthly_stats(request):
+
+    monthly_data = (
+        Crime.objects
+        .annotate(month=ExtractMonth("date"))
+        .values("month")
+        .annotate(total=Count("id"))
+        .order_by("month")
+    )
+
+    return render(
+        request,
+        "monthly_stats.html",
+        {
+            "monthly_data": monthly_data
+        }
+    )
+
+
+def risk_analysis(request):
+
+    risk_data = (
+        Crime.objects
+        .values("area")
+        .annotate(total=Count("id"))
+        .order_by("-total")
+    )
+
+    for area in risk_data:
+
+        if area["total"] >= 8:
+            area["risk"] = "High"
+
+        elif area["total"] >= 4:
+            area["risk"] = "Medium"
+
+        else:
+            area["risk"] = "Low"
+
+    return render(
+        request,
+        "risk_analysis.html",
+        {
+            "risk_data": risk_data
+        }
+    )
+
+def intelligence_reports(request):
+
+    total_crimes = Crime.objects.count()
+
+    active_cases = Crime.objects.filter(
+        status="Active"
+    ).count()
+
+    high_severity = Crime.objects.filter(
+        severity__in=["High", "Critical"]
+    ).count()
+
+    top_area = (
+        Crime.objects
+        .values("area")
+        .annotate(total=Count("id"))
+        .order_by("-total")
+        .first()
+    )
+
+    top_crime_type = (
+        Crime.objects
+        .values("crime_type")
+        .annotate(total=Count("id"))
+        .order_by("-total")
+        .first()
+    )
+
+    context = {
+
+        "total_crimes": total_crimes,
+
+        "active_cases": active_cases,
+
+        "high_severity": high_severity,
+
+        "top_area": top_area,
+
+        "top_crime_type": top_crime_type,
+
+    }
+
+    return render(
+        request,
+        "intelligence_reports.html",
+        context
+    )
+
+
+def predictions(request):
+
+    prediction_data = (
+        Crime.objects
+        .values("area")
+        .annotate(total=Count("id"))
+        .order_by("-total")
+    )
+
+    for area in prediction_data:
+
+        if area["total"] >= 8:
+
+            area["prediction"] = (
+                "High chance of crime increase"
+            )
+
+        elif area["total"] >= 4:
+
+            area["prediction"] = (
+                "Moderate crime growth expected"
+            )
+
+        else:
+
+            area["prediction"] = (
+                "Crime level expected to remain stable"
+            )
+
+    return render(
+        request,
+        "predictions.html",
+        {
+            "prediction_data": prediction_data
+        }
+    )
+    
+def import_csv(request):
+
+    form = CSVImportForm()
+
+    if request.method == "POST":
+
+        form = CSVImportForm(request.POST, request.FILES)
+
+        if form.is_valid():
+
+            csv_file = request.FILES["csv_file"]
+
+            df = pd.read_csv(csv_file)
+
+            for _, row in df.iterrows():
+
+                Crime.objects.create(
+                    crime_id=row["crime_id"],
+                    title=row["title"],
+                    crime_type=row["crime_type"],
+                    area=row["area"],
+                    status=row["status"],
+                    date=row["date"],
+                    latitude=row["latitude"],
+                    longitude=row["longitude"],
+                    severity=row["severity"]
+                    )
+
+            messages.success(
+                request,
+                "CSV Imported Successfully"
+            )
+
+            return redirect("crime_list")
+
+    return render(
+        request,
+        "import_csv.html",
+        {"form": form}
+    )
+    
+    

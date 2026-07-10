@@ -1,0 +1,110 @@
+{% extends 'intelligence_base.html' %}
+
+{% block intelligence_content %}
+
+<h2 class="mb-4">High Severity Alerts</h2>
+
+<div class="alert alert-danger">
+
+    <strong>Alert:</strong>
+
+    High and Critical severity crimes require immediate attention.
+
+</div>
+
+<div class="card">
+
+    <div class="card-header bg-danger text-white">
+
+        Active Alerts
+
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-bordered table-hover">
+
+            <thead>
+
+                <tr>
+                    <th>Crime ID</th>
+                    <th>Title</th>
+                    <th>Area</th>
+                    <th>Status</th>
+                    <th>Severity</th>
+                    <th>Officer</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for crime in alert_crimes %}
+
+                <tr>
+
+                    <td>
+                        <a href="{% url 'crime_detail' crime.id %}">
+                            {{ crime.crime_id }}
+                        </a>
+                    </td>
+
+                    <td>{{ crime.title }}</td>
+
+                    <td>{{ crime.area }}</td>
+
+                    <td>{{ crime.status }}</td>
+
+                    <td>
+
+                        {% if crime.severity == "Critical" %}
+                            <span class="badge bg-danger">
+                                {{ crime.severity }}
+                            </span>
+
+                        {% elif crime.severity == "High" %}
+                            <span class="badge bg-warning text-dark">
+                                {{ crime.severity }}
+                            </span>
+
+                        {% else %}
+                            {{ crime.severity }}
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if crime.assigned_officer %}
+                            {{ crime.assigned_officer.name }}
+                        {% else %}
+                            Not Assigned
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="6" class="text-center">
+
+                        No High Severity Alerts Found
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

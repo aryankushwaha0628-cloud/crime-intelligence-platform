@@ -1,0 +1,75 @@
+{% extends 'intelligence_base.html' %}
+
+{% block intelligence_content %}
+
+<h2 class="mb-4">Risk Analysis</h2>
+
+<div class="card">
+
+    <div class="card-header bg-danger text-white">
+        Area Risk Assessment
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-bordered">
+
+            <thead>
+                <tr>
+                    <th>Area</th>
+                    <th>Total Crimes</th>
+                    <th>Risk Level</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for area in risk_data %}
+
+                <tr>
+
+                    <td>{{ area.area }}</td>
+
+                    <td>{{ area.total }}</td>
+
+                    <td>
+
+                        {% if area.risk == "High" %}
+                            <span class="badge bg-danger">
+                                High Risk
+                            </span>
+
+                        {% elif area.risk == "Medium" %}
+                            <span class="badge bg-warning text-dark">
+                                Medium Risk
+                            </span>
+
+                        {% else %}
+                            <span class="badge bg-success">
+                                Low Risk
+                            </span>
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="3" class="text-center">
+                        No Risk Data Available
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

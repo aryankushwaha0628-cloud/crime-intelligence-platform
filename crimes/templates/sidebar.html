@@ -1,0 +1,73 @@
+<div class="card shadow sticky-top">
+
+    <div class="card-header bg-dark text-white text-center">
+        Crime Intelligence Platform
+    </div>
+
+    <div class="list-group list-group-flush">
+
+        <a href="/"
+           class="list-group-item list-group-item-action {% if request.path == '/' %}active{% endif %}">
+            📊 Dashboard
+        </a>
+
+        <a href="/crimes/"
+           class="list-group-item list-group-item-action {% if request.path == '/crimes/' %}active{% endif %}">
+            📁 Crime Records
+        </a>
+
+        <a href="/officers/"
+           class="list-group-item list-group-item-action {% if request.path == '/officers/' %}active{% endif %}">
+            👮 Officers
+        </a>
+
+        <a href="/suspects/"
+           class="list-group-item list-group-item-action {% if request.path == '/suspects/' %}active{% endif %}">
+            🕵️ Suspects
+        </a>
+
+        <a href="/crime-map/"
+           class="list-group-item list-group-item-action {% if request.path == '/crime-map/' %}active{% endif %}">
+            🗺 Crime Map
+        </a>
+
+        <div class="list-group-item bg-primary text-white text-center fw-bold">
+            🧠 Intelligence Module
+        </div>
+
+        <a href="{% url 'alerts' %}"
+           class="list-group-item list-group-item-action {% if request.path == '/alerts/' %}active{% endif %}">
+            🚨 High Severity Alerts
+        </a>
+
+        <a href="{% url 'crime_trends' %}"
+           class="list-group-item list-group-item-action {% if request.path == '/crime-trends/' %}active{% endif %}">
+            📈 Crime Trends
+        </a>
+
+        <a href="{% url 'monthly_stats' %}"
+           class="list-group-item list-group-item-action {% if request.path == '/monthly-stats/' %}active{% endif %}">
+            📅 Monthly Statistics
+        </a>
+
+        <a href="{% url 'risk_analysis' %}"
+           class="list-group-item list-group-item-action {% if request.path == '/risk-analysis/' %}active{% endif %}">
+            ⚠ Risk Analysis
+        </a>
+
+
+        <a href="{% url 'intelligence_reports' %}"
+           class="list-group-item list-group-item-action {% if request.path == '/intelligence-reports/' %}active{% endif %}">
+            📄 Intelligence Reports
+        </a>
+
+    
+
+        <a href="{% url 'predictions' %}"
+           class="list-group-item list-group-item-action {% if request.path == '/predictions/' %}active{% endif %}">
+            🔮 Predictions
+        </a>
+
+    </div>
+
+</div>

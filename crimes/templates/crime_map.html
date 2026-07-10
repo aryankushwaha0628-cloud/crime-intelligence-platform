@@ -1,0 +1,86 @@
+{% extends 'dashboard_base.html' %}
+
+{% block dashboard_content %}
+
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet/dist/leaflet.css"
+/>
+
+<h2 class="mb-4">Crime Map</h2>
+
+<div class="card shadow">
+
+    <div class="card-body">
+
+        <div id="map" style="height: 650px;"></div>
+
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+
+<script>
+
+var map = L.map('map').setView([15.3173, 75.7139], 7);
+
+var southWest = L.latLng(11.5, 74.0);
+var northEast = L.latLng(18.8, 78.8);
+
+var bounds = L.latLngBounds(
+    southWest,
+    northEast
+);
+
+map.setMaxBounds(bounds);
+
+L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+        attribution: '&copy; OpenStreetMap contributors'
+    }
+).addTo(map);
+
+{% for crime in crimes %}
+
+L.marker([
+    {{ crime.latitude }},
+    {{ crime.longitude }}
+]).addTo(map)
+.bindPopup(
+    "<b>{{ crime.title }}</b><br>" +
+    "Area: {{ crime.area }}<br>" +
+    "Type: {{ crime.crime_type }}<br>" +
+    "Status: {{ crime.status }}"
+);
+
+{% endfor %}
+
+var heatData = [
+
+{% for crime in crimes %}
+
+[
+    {{ crime.latitude }},
+    {{ crime.longitude }},
+    1
+],
+
+{% endfor %}
+
+];
+
+L.heatLayer(
+    heatData,
+    {
+        radius: 30,
+        blur: 20,
+        maxZoom: 12
+    }
+).addTo(map);
+
+</script>
+
+{% endblock %}

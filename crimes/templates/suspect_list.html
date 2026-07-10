@@ -1,0 +1,71 @@
+{% extends 'dashboard_base.html' %}
+
+{% block dashboard_content %}
+
+<h2 class="mb-4">Suspects</h2>
+
+<div class="card shadow">
+
+    <div class="card-body">
+
+        <table class="table table-bordered table-striped">
+
+            <thead>
+
+                <tr>
+                    <th>Suspect ID</th>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Address</th>
+                    <th>Phone</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for suspect in suspects %}
+
+                <tr>
+
+                    <td>
+                        <a href="{% url 'suspect_detail' suspect.id %}">
+                            {{ suspect.suspect_id }}
+                        </a>
+                    </td>
+
+                    <td>
+                        <a href="{% url 'suspect_detail' suspect.id %}">
+                            {{ suspect.name }}
+                        </a>
+                    </td>
+
+                    <td>{{ suspect.age }}</td>
+
+                    <td>{{ suspect.address }}</td>
+
+                    <td>{{ suspect.phone }}</td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="5" class="text-center">
+                        No Suspects Found
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

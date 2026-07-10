@@ -1,0 +1,108 @@
+{% extends 'intelligence_base.html' %}
+
+{% block intelligence_content %}
+
+<h2 class="mb-4">Monthly Statistics</h2>
+
+<div class="card">
+
+    <div class="card-header bg-primary text-white">
+        Monthly Crime Statistics
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-bordered">
+
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Total Crimes</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in monthly_data %}
+
+                <tr>
+                    <td>{{ item.month }}</td>
+                    <td>{{ item.total }}</td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="2" class="text-center">
+                        No Monthly Data Available
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="card mt-4">
+
+    <div class="card-header bg-success text-white">
+        Monthly Crime Chart
+    </div>
+
+    <div class="card-body">
+
+        <canvas id="monthlyChart"></canvas>
+
+    </div>
+
+</div>
+
+<script>
+
+const monthlyLabels = [
+
+{% for item in monthly_data %}
+    "Month {{ item.month }}",
+{% endfor %}
+
+];
+
+const monthlyValues = [
+
+{% for item in monthly_data %}
+    {{ item.total }},
+{% endfor %}
+
+];
+
+const monthlyCtx = document.getElementById("monthlyChart");
+
+if (monthlyCtx && typeof Chart !== "undefined") {
+
+    new Chart(monthlyCtx, {
+
+        type: "line",
+
+        data: {
+
+            labels: monthlyLabels,
+
+            datasets: [{
+                label: "Total Crimes",
+                data: monthlyValues
+            }]
+
+        }
+
+    });
+
+}
+
+</script>
+
+{% endblock %}

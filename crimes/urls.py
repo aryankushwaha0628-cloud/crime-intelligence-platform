@@ -1,0 +1,85 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("", views.dashboard, name="dashboard"),
+    path("add-crime/", views.add_crime, name="add_crime"),
+    path("crimes/", views.crime_list, name="crime_list"),
+    path(
+    "crime/<int:crime_id>/",
+    views.crime_detail,
+    name="crime_detail"
+),
+    path(
+    "crime/<int:crime_id>/edit/",
+    views.edit_crime,
+    name="edit_crime",
+),
+    path(
+    "crime/<int:crime_id>/delete/",
+    views.delete_crime,
+    name="delete_crime",
+),
+    path(
+    "officers/",
+    views.officer_list,
+    name="officer_list",
+),
+    path(
+    "suspects/",
+    views.suspect_list,
+    name="suspect_list",
+),
+    path(
+    "suspect/<int:suspect_id>/",
+    views.suspect_detail,
+    name="suspect_detail",
+),
+    path(
+    "crime-map/",
+    views.crime_map,
+    name="crime_map"
+),
+    path(
+    "alerts/",
+    views.alerts,
+    name="alerts"
+),
+
+path(
+    "crime-trends/",
+    views.crime_trends,
+    name="crime_trends"
+),
+
+path(
+    "monthly-stats/",
+    views.monthly_stats,
+    name="monthly_stats"
+),
+
+path(
+    "risk-analysis/",
+    views.risk_analysis,
+    name="risk_analysis"
+),
+
+path(
+    "intelligence-reports/",
+    views.intelligence_reports,
+    name="intelligence_reports"
+),
+
+path(
+    "predictions/",
+    views.predictions,
+    name="predictions"
+),
+
+path(
+    "import-csv/",
+    views.import_csv,
+    name="import_csv"
+),
+]
+
