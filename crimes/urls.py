@@ -3,8 +3,10 @@ from . import views
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
+    path("api/crimes/", views.crime_api, name="crime_api"),
     path("add-crime/", views.add_crime, name="add_crime"),
     path("crimes/", views.crime_list, name="crime_list"),
+    path("api/analytics/", views.crime_analytics, name="crime_analytics"),
     path(
     "crime/<int:crime_id>/",
     views.crime_detail,
@@ -80,6 +82,12 @@ path(
     "import-csv/",
     views.import_csv,
     name="import_csv"
+),
+
+path(
+    "api/hotspots/",
+    views.hotspot_api,
+    name="hotspot_api",
 ),
 ]
 

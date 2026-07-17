@@ -9,6 +9,10 @@ from .models import Crime, Officer, Suspect
 from .forms import CrimeForm
 from django.db.models.functions import ExtractMonth
 
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .serializers import CrimeSerializer
+
 import pandas as pd
 
 from .forms import CSVImportForm
@@ -451,6 +455,8 @@ def import_csv(request):
             csv_file = request.FILES["csv_file"]
 
             df = pd.read_csv(csv_file)
+            print(df.columns.tolist())
+            df.columns = df.columns.str.strip()
 
             for _, row in df.iterrows():
 
@@ -478,5 +484,116 @@ def import_csv(request):
         "import_csv.html",
         {"form": form}
     )
+
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .models import Crime
+from .serializers import CrimeSerializer
+
+
+@api_view(["GET"])
+def crime_api(request):
+
+    crimes = Crime.objects.all()
+
+    # Get filters from URL
+    area = request.GET.get("area")
+    crime_type = request.GET.get("crime_type")
+    status = request.GET.get("status")
+    severity = request.GET.get("severity")
+    date = request.GET.get("date")
+
+    # Apply filters
+    if date:
+        crimes = crimes.filter(date=date)
+    if area:
+        crimes = crimes.filter(area__icontains=area)
+
+    if crime_type:
+        crimes = crimes.filter(crime_type__icontains=crime_type)
+
+    if status:
+        crimes = crimes.filter(status__icontains=status)
+
+    if severity:
+        crimes = crimes.filter(severity__icontains=severity)
+
+    serializer = CrimeSerializer(crimes, many=True)
+
+    return Response(serializer.data)
+
+from collections import Counter
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .models import Crime
+
+@api_view(["GET"])
+def crime_analytics(request):
+
+    crimes = Crime.objects.all()
+
+    total_crimes = crimes.count()
+
+    active_cases = crimes.filter(status="Active").count()
+
+    solved_cases = crimes.filter(status="Solved").count()
+
+    high_severity = crimes.filter(severity="High").count()
+
+    critical_severity = crimes.filter(severity="Critical").count()
+
+    # Most common crime type
+    crime_types = Counter(
+        crimes.values_list("crime_type", flat=True)
+    )
+
+    # Most affected area
+    areas = Counter(
+        crimes.values_list("area", flat=True)
+    )
+
+    return Response({
+        "total_crimes": total_crimes,
+        "active_cases": active_cases,
+        "solved_cases": solved_cases,
+        "high_severity": high_severity,
+        "critical_severity": critical_severity,
+        "top_crime_types": crime_types.most_common(5),
+        "top_areas": areas.most_common(5),
+    })
     
-    
+@api_view(["GET"])
+def hotspot_api(request):
+    """
+    Return crime hotspot information.
+    """
+
+    crimes = Crime.objects.all()
+
+    area_count = Counter(
+        crimes.values_list("area", flat=True)
+    )
+
+    hotspot_list = []
+
+    for area, count in area_count.most_common():
+
+        if count >= 10:
+            risk = "Very High"
+
+        elif count >= 5:
+            risk = "High"
+
+        elif count >= 3:
+            risk = "Medium"
+
+        else:
+            risk = "Low"
+
+        hotspot_list.append({
+            "area": area,
+            "crime_count": count,
+            "risk": risk
+        })
+
+    return Response(hotspot_list)
