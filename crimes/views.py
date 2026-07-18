@@ -597,3 +597,64 @@ def hotspot_api(request):
         })
 
     return Response(hotspot_list)
+
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .api.prediction_service import predict_crime
+
+@api_view(["POST"])
+def predict_api(request):
+
+    try:
+
+        area = request.data.get("area")
+        severity = request.data.get("severity") or "Medium"
+        day = request.data.get("day") or "Monday"
+        month = request.data.get("month") or "July"
+        hour = int(request.data.get("hour") or 12)
+
+        crime, confidence = predict_crime(
+            area,
+            severity,
+            day,
+            month,
+            hour
+        )
+
+        return Response({
+            "predicted_crime": crime,
+            "confidence": confidence,
+            "recommendation":
+                f"Deploy additional patrols to {area} because "
+                f"{crime} is predicted with {confidence}% confidence."
+        })
+
+    except Exception as e:
+
+        print("Prediction API Error:", e)
+
+        return Response(
+            {
+                "error": str(e)
+            },
+            status=500
+        )
+    
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+
+from crime_ai_agent.graph.crime_graph import crime_graph
+
+
+@api_view(["POST"])
+def ai_assistant(request):
+
+    query = request.data.get("query", "")
+
+    result = crime_graph.invoke({
+        "query": query
+    })
+
+    return Response({
+        "response": result["response"]
+    })

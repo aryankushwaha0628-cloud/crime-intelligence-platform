@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from .views import ai_assistant
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
@@ -7,6 +8,7 @@ urlpatterns = [
     path("add-crime/", views.add_crime, name="add_crime"),
     path("crimes/", views.crime_list, name="crime_list"),
     path("api/analytics/", views.crime_analytics, name="crime_analytics"),
+    path("ai/", ai_assistant),
     path(
     "crime/<int:crime_id>/",
     views.crime_detail,
@@ -89,5 +91,10 @@ path(
     views.hotspot_api,
     name="hotspot_api",
 ),
+ path(
+        "api/predict/",
+        views.predict_api,
+        name="predict_api"
+    ),
 ]
 
