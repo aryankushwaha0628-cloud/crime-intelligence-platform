@@ -57,16 +57,52 @@ Explain:
 Keep the explanation professional and concise.
 """
 
-        response = requests.post(
-            OLLAMA_URL,
-            json={
-                "model": "qwen2.5:7b",
-                "prompt": prompt,
-                "stream": False
-            }
-        )
+        try:
+            response = requests.post(
+                OLLAMA_URL,
+                json={
+                    "model": "qwen2.5:7b",
+                    "prompt": prompt,
+                    "stream": False
+                },
+                timeout=5
+            )
 
-        return response.json()["response"]
+            if response.status_code == 200:
+                return response.json()["response"]
+        except Exception:
+            pass
+
+        # Fallback structured response
+        crime_count = hotspot["crime_count"] if hotspot else "N/A"
+        risk_level = hotspot["risk"] if hotspot else "Unknown"
+
+        fallback = f"📈 Crime Trend Explanation (System Fallback)\n"
+        fallback += "=" * 45 + "\n"
+        fallback += f"Area of Study: {area}\n\n"
+
+        fallback += "1. Current Situation\n"
+        fallback += f"   The area {area} has {crime_count} registered crimes with a risk level of {risk_level}.\n\n"
+
+        fallback += "2. Why crime may be increasing\n"
+        fallback += "   - Increased concentration of valuable assets or transport routes.\n"
+        fallback += "   - Gaps in police patrol cycles or high local delinquency rate.\n\n"
+
+        fallback += "3. Risk Level\n"
+        fallback += f"   - Evaluated Area Risk: {risk_level}\n\n"
+
+        fallback += "4. Likely Causes\n"
+        fallback += "   - Low lighting in neighborhood back-alleys.\n"
+        fallback += "   - Ease of escape routes due to traffic proximity.\n\n"
+
+        fallback += "5. Recommended Actions\n"
+        fallback += f"   - Set up scheduled police checkposts near {area}.\n"
+        fallback += "   - Install smart security cameras linked to the local precinct.\n\n"
+
+        fallback += "6. Future Outlook\n"
+        fallback += "   Expected to reduce once deployment recommendations are executed and active cases are solved.\n"
+
+        return fallback
 
     except Exception as e:
-        return str(e)
+        return f"Error occurred: {str(e)}"

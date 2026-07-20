@@ -1,8 +1,9 @@
 from .base_agent import BaseAgent
 
-from tools.analytics import analytics
-from tools.hotspot import hotspot
-from tools.trend_analysis_tool import explain_crime_trend
+from ..tools.analytics import analytics
+from ..tools.hotspot import hotspot
+from ..tools.trend_analysis_tool import explain_crime_trend
+from ..utils.parser import parse_query
 
 
 ANALYTICS_KEYWORDS = [
@@ -36,9 +37,11 @@ class AnalyticsAgent(BaseAgent):
         query = query.lower()
 
         if any(word in query for word in TREND_KEYWORDS):
-            return explain_crime_trend.invoke(query)
+            data = parse_query(query)
+            area = data["area"] or "Bengaluru"
+            return explain_crime_trend.invoke({"area": area})
 
         if any(word in query for word in HOTSPOT_KEYWORDS):
             return hotspot.invoke({})
 
-        return analytics.invoke({})
+        return analytics.invoke({})

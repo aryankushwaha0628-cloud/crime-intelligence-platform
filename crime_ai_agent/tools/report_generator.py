@@ -57,15 +57,48 @@ Keep the report professional.
             "stream": False
         }
 
-        llm_response = requests.post(
-            OLLAMA_URL,
-            json=payload
-        )
+        try:
+            llm_response = requests.post(
+                OLLAMA_URL,
+                json=payload,
+                timeout=5
+            )
 
-        if llm_response.status_code != 200:
-            return f"Ollama Error:\n{llm_response.text}"
+            if llm_response.status_code == 200:
+                return llm_response.json()["response"]
+        except Exception:
+            pass
 
-        return llm_response.json()["response"]
+        # Fallback structured report
+        fallback = "=============================================\n"
+        fallback += "POLICE CRIME INTELLIGENCE REPORT (FALLBACK)\n"
+        fallback += "=============================================\n\n"
+
+        fallback += "1. Crime Overview\n"
+        fallback += f"   Total Registered Crimes: {analytics.get('total_crimes', 0)}\n\n"
+
+        fallback += "2. Active vs Solved Cases\n"
+        fallback += f"   Active Cases: {analytics.get('active_cases', 0)}\n"
+        fallback += f"   Solved Cases: {analytics.get('solved_cases', 0)}\n\n"
+
+        fallback += "3. Top Crime Types\n"
+        for ct, count in analytics.get('top_crime_types', []):
+            fallback += f"   - {ct}: {count} cases\n"
+
+        fallback += "\n4. Crime Hotspots\n"
+        for area, count in analytics.get('top_areas', []):
+            fallback += f"   - {area}: {count} cases\n"
+
+        fallback += """
+5. Risk Assessment
+   Areas with high density of reported crime are evaluated as High Risk. Routine patrols should be scheduled.
+
+6. Police Recommendations
+   - Increase night patrols in hotspot neighborhoods.
+   - Expand surveillance systems and public lighting.
+============================================="""
+
+        return fallback
 
     except Exception as e:
-        return f"Error:\n{str(e)}"
+        return f"Error:\n{str(e)}"

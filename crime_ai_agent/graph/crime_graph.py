@@ -1,7 +1,7 @@
 from langgraph.graph import StateGraph, END
 
-from graph.state import CrimeState
-from agents.commander_agent import CommanderAgent
+from .state import CrimeState
+from crime_ai_agent.agents.commander_agent import CommanderAgent
 
 commander = CommanderAgent()
 

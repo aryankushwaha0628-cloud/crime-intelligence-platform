@@ -1,6 +1,6 @@
 from .base_agent import BaseAgent
-from tools.prediction import predict_crime
-from utils.parser import parse_query
+from ..tools.prediction import predict_crime
+from ..utils.parser import parse_query
 
 
 class PredictionAgent(BaseAgent):

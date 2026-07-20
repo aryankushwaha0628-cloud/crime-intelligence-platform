@@ -34,32 +34,56 @@ def search_crimes(
     if severity:
         params["severity"] = severity
 
-    response = requests.get(url, params=params)
-
-    if response.status_code != 200:
-        return "Unable to fetch crime records."
-
-    crimes = response.json()
-
-    if not crimes:
-        return "No matching crime records found."
     if date:
         params["date"] = date
 
-    if not crimes:
-        return "No crime records found."
-    result = []
-    for crime in crimes:
-        result.append(
-        f"""
-Crime ID : {crime['crime_id']}
-Title : {crime['title']}
-Type : {crime['crime_type']}
-Area : {crime['area']}
-Status : {crime['status']}
-Severity : {crime['severity']}
-Date : {crime['date']}
-"""
-    )
+    try:
+        response = requests.get(url, params=params, timeout=5)
+        if response.status_code != 200:
+            return "Unable to fetch crime records."
+        crimes = response.json()
+    except Exception as e:
+        return f"Unable to fetch crime records (connection failed: {str(e)})"
 
-    return "\n".join(result)
+    if not crimes:
+        return "No matching crime records found."
+    result = """
+<div class="table-responsive my-2">
+  <table class="table table-sm table-striped table-bordered table-hover align-middle bg-white shadow-sm small">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th>
+        <th>Title</th>
+        <th>Type</th>
+        <th>Area</th>
+        <th>Status</th>
+        <th>Severity</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+"""
+    for crime in crimes:
+        status_lower = crime['status'].lower()
+        status_class = "bg-danger" if "active" in status_lower else "bg-success" if "solved" in status_lower or "closed" in status_lower or "complete" in status_lower else "bg-warning text-dark"
+
+        severity_lower = crime['severity'].lower()
+        severity_class = "bg-danger" if "critical" in severity_lower else "bg-warning text-dark" if "high" in severity_lower else "bg-info text-dark" if "medium" in severity_lower else "bg-secondary"
+
+        result += f"""
+      <tr>
+        <td><code>{crime['crime_id']}</code></td>
+        <td><strong>{crime['title']}</strong></td>
+        <td>{crime['crime_type']}</td>
+        <td>{crime['area']}</td>
+        <td><span class="badge {status_class}">{crime['status']}</span></td>
+        <td><span class="badge {severity_class}">{crime['severity']}</span></td>
+        <td class="text-nowrap">{crime['date']}</td>
+      </tr>
+"""
+    result += """
+    </tbody>
+  </table>
+</div>
+"""
+    return result

@@ -268,6 +268,73 @@ def crime_map(request):
         longitude__isnull=True
     )
 
+    # Restrict to India bounds by default (latitude/longitude roughly covering mainland India)
+    INDIA_MIN_LAT = 6.55
+    INDIA_MAX_LAT = 37.1
+    INDIA_MIN_LNG = 68.0
+    INDIA_MAX_LNG = 97.4
+
+    crimes = crimes.filter(
+        latitude__gte=INDIA_MIN_LAT,
+        latitude__lte=INDIA_MAX_LAT,
+        longitude__gte=INDIA_MIN_LNG,
+        longitude__lte=INDIA_MAX_LNG
+    )
+
+    # Accept filters from query params so the map can show filtered results
+    area = request.GET.get("area")
+    crime_type = request.GET.get("crime_type")
+    status = request.GET.get("status")
+    severity = request.GET.get("severity")
+    date = request.GET.get("date")
+    search = request.GET.get("search")
+
+    # Bounding box filter (min_lat, min_lng, max_lat, max_lng)
+    min_lat = request.GET.get("min_lat")
+    min_lng = request.GET.get("min_lng")
+    max_lat = request.GET.get("max_lat")
+    max_lng = request.GET.get("max_lng")
+
+    if min_lat and min_lng and max_lat and max_lng:
+        try:
+            min_lat_f = float(min_lat)
+            min_lng_f = float(min_lng)
+            max_lat_f = float(max_lat)
+            max_lng_f = float(max_lng)
+
+            crimes = crimes.filter(
+                latitude__gte=min_lat_f,
+                latitude__lte=max_lat_f,
+                longitude__gte=min_lng_f,
+                longitude__lte=max_lng_f
+            )
+        except ValueError:
+            # Ignore invalid bbox params
+            pass
+
+    if date:
+        crimes = crimes.filter(date=date)
+
+    if area:
+        crimes = crimes.filter(area__icontains=area)
+
+    if crime_type:
+        crimes = crimes.filter(crime_type__icontains=crime_type)
+
+    if status:
+        crimes = crimes.filter(status__icontains=status)
+
+    if severity:
+        crimes = crimes.filter(severity__icontains=severity)
+
+    if search:
+        crimes = crimes.filter(
+            Q(crime_id__icontains=search) |
+            Q(title__icontains=search) |
+            Q(area__icontains=search) |
+            Q(status__icontains=search)
+        )
+
     return render(
         request,
         "crime_map.html",
@@ -518,6 +585,38 @@ def crime_api(request):
     if severity:
         crimes = crimes.filter(severity__icontains=severity)
 
+    # Search across multiple fields (crime_id, title, area, status)
+    search = request.GET.get('search')
+    if search:
+        crimes = crimes.filter(
+            Q(crime_id__icontains=search) |
+            Q(title__icontains=search) |
+            Q(area__icontains=search) |
+            Q(status__icontains=search)
+        )
+
+    # Bounding box filter for map-based queries
+    min_lat = request.GET.get("min_lat")
+    min_lng = request.GET.get("min_lng")
+    max_lat = request.GET.get("max_lat")
+    max_lng = request.GET.get("max_lng")
+
+    if min_lat and min_lng and max_lat and max_lng:
+        try:
+            min_lat_f = float(min_lat)
+            min_lng_f = float(min_lng)
+            max_lat_f = float(max_lat)
+            max_lng_f = float(max_lng)
+
+            crimes = crimes.filter(
+                latitude__gte=min_lat_f,
+                latitude__lte=max_lat_f,
+                longitude__gte=min_lng_f,
+                longitude__lte=max_lng_f
+            )
+        except ValueError:
+            pass
+
     serializer = CrimeSerializer(crimes, many=True)
 
     return Response(serializer.data)
@@ -658,3 +757,47 @@ def ai_assistant(request):
     return Response({
         "response": result["response"]
     })
+
+from django.shortcuts import render
+
+def ai_chat(request):
+    return render(request, "ai_chat.html")
+
+
+from .serializers import SuspectSerializer
+from collections import Counter
+
+
+@api_view(["GET"])
+def suspects_api(request):
+    suspects = Suspect.objects.all()
+    serializer = SuspectSerializer(suspects, many=True)
+    return Response(serializer.data)
+
+
+@api_view(["GET"])
+def deployment_api(request):
+    """
+    Generate deployment recommendations based on hotspots.
+    """
+    crimes = Crime.objects.all()
+    area_count = Counter(crimes.values_list("area", flat=True))
+    deployments = []
+
+    for area, count in area_count.most_common():
+        if count >= 10:
+            recommendation = "Deploy 3 additional patrol vehicles and activate full CCTV monitoring."
+        elif count >= 5:
+            recommendation = "Deploy 2 additional patrol vehicles and schedule regular nightly sweeps."
+        elif count >= 3:
+            recommendation = "Deploy 1 additional patrol vehicle during peak hours."
+        else:
+            recommendation = "Maintain routine patrols."
+
+        deployments.append({
+            "area": area,
+            "crime_count": count,
+            "recommendation": recommendation
+        })
+
+    return Response(deployments)

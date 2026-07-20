@@ -1,22 +1,24 @@
 {% extends 'base.html' %}
 
+{% block extra_css %}
+{% endblock %}
+
 {% block content %}
 
 <div class="row">
 
     <div class="col-md-3">
-
         {% include 'sidebar.html' %}
-
     </div>
 
     <div class="col-md-9">
-
         {% block dashboard_content %}
         {% endblock %}
-
     </div>
 
 </div>
 
+{% endblock %}
+
+{% block extra_js %}
 {% endblock %}

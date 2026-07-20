@@ -1,7 +1,7 @@
 from .base_agent import BaseAgent
 
-from tools.report_generator import generate_crime_report
-from tools.briefing_tool import crime_briefing
+from ..tools.report_generator import generate_crime_report
+from ..tools.briefing_tool import crime_briefing
 
 
 REPORT_KEYWORDS = [

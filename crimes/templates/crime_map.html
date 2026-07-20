@@ -13,6 +13,13 @@
 
     <div class="card-body">
 
+        <div class="mb-3">
+            <form id="mapFilterForm" method="get" class="form-inline">
+                <input type="text" name="search" placeholder="Search area or crime id" class="form-control mr-2" style="width:300px">
+                <button class="btn btn-primary">Search</button>
+            </form>
+        </div>
+
         <div id="map" style="height: 650px;"></div>
 
     </div>
@@ -24,17 +31,22 @@
 
 <script>
 
-var map = L.map('map').setView([15.3173, 75.7139], 7);
+// Center the map on India by default and restrict pan/zoom to India bounds.
+var map = L.map('map', {maxBoundsViscosity: 1.0}).setView([22.0, 79.0], 5);
 
-var southWest = L.latLng(11.5, 74.0);
-var northEast = L.latLng(18.8, 78.8);
+// Mainland India bounding box
+var INDIA_MIN_LAT = 6.55;
+var INDIA_MIN_LNG = 68.0;
+var INDIA_MAX_LAT = 37.1;
+var INDIA_MAX_LNG = 97.4;
 
-var bounds = L.latLngBounds(
-    southWest,
-    northEast
-);
+var southWest = L.latLng(INDIA_MIN_LAT, INDIA_MIN_LNG);
+var northEast = L.latLng(INDIA_MAX_LAT, INDIA_MAX_LNG);
+var bounds = L.latLngBounds(southWest, northEast);
 
 map.setMaxBounds(bounds);
+map.setMinZoom(4);
+map.setMaxZoom(12);
 
 L.tileLayer(
     'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -43,18 +55,21 @@ L.tileLayer(
     }
 ).addTo(map);
 
+var points = [];
 {% for crime in crimes %}
 
-L.marker([
+var m = L.marker([
     {{ crime.latitude }},
     {{ crime.longitude }}
-]).addTo(map)
+]);
+m.addTo(map)
 .bindPopup(
     "<b>{{ crime.title }}</b><br>" +
     "Area: {{ crime.area }}<br>" +
     "Type: {{ crime.crime_type }}<br>" +
     "Status: {{ crime.status }}"
 );
+points.push([{{ crime.latitude }}, {{ crime.longitude }}]);
 
 {% endfor %}
 
@@ -80,6 +95,31 @@ L.heatLayer(
         maxZoom: 12
     }
 ).addTo(map);
+
+// If search parameters provided, center map on the filtered crimes
+var urlParams = new URLSearchParams(window.location.search);
+var hasFilter = urlParams.has('search');
+
+if (points.length > 0) {
+    // compute bounds
+    var bounds = L.latLngBounds(points);
+    if (hasFilter) {
+        map.fitBounds(bounds.pad(0.15));
+    } else {
+        // if no filter, keep default view but ensure all points are visible at least
+        if (!map.getBounds().contains(bounds)) {
+            map.fitBounds(bounds);
+        }
+    }
+} else if (hasFilter) {
+    // no points found for filter: try geocoding area (optional) or keep default
+    // Could integrate a geocoding API here to center on the searched area
+}
+
+// Allow form to submit and reload map with query params
+document.getElementById('mapFilterForm').addEventListener('submit', function(e){
+    // let the form submit normally
+});
 
 </script>
 

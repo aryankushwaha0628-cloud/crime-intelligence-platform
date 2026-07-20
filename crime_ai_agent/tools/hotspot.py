@@ -30,75 +30,73 @@ def hotspot():
         if not hotspots:
             return "No hotspot data found."
 
-        report = "🔥 CRIME HOTSPOT INTELLIGENCE REPORT\n"
-        report += "=" * 45 + "\n\n"
-
-        # Display hotspot details
+        report = """
+<div class="card border-danger my-2 shadow-sm">
+  <div class="card-header bg-danger text-white py-2 font-weight-bold">🔥 Crime Hotspot Intelligence Report</div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-sm table-striped align-middle bg-white shadow-sm small">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Area</th>
+            <th>Crimes</th>
+            <th>Risk Level</th>
+          </tr>
+        </thead>
+        <tbody>
+"""
         for index, hotspot in enumerate(hotspots, start=1):
+            risk_badge = "bg-danger" if hotspot['risk'] == "Very High" else "bg-warning text-dark" if hotspot['risk'] == "High" else "bg-info text-dark" if hotspot['risk'] == "Medium" else "bg-success"
+            report += f"""
+          <tr>
+            <td>{index}</td>
+            <td>{hotspot['area']}</td>
+            <td>{hotspot['crime_count']}</td>
+            <td><span class="badge {risk_badge}">{hotspot['risk']}</span></td>
+          </tr>
+"""
+        report += """
+        </tbody>
+      </table>
+    </div>
 
-            report += (
-                f"{index}. Area          : {hotspot['area']}\n"
-                f"   Crime Count   : {hotspot['crime_count']}\n"
-                f"   Risk Level    : {hotspot['risk']}\n\n"
-            )
-
-        report += "=" * 45 + "\n"
-        report += "🚔 AI DEPLOYMENT RECOMMENDATIONS\n"
-        report += "=" * 45 + "\n\n"
-
+    <h6 class="mt-3 border-bottom pb-1">🚔 AI Deployment Recommendations</h6>
+    <div class="list-group list-group-flush mb-3">
+"""
         for hotspot in hotspots:
-
             risk = hotspot["risk"]
-
             if risk == "Very High":
-                report += (
-                    f"🔴 {hotspot['area']}\n"
-                    "- Deploy additional police personnel.\n"
-                    "- Increase night patrols.\n"
-                    "- Activate CCTV surveillance.\n"
-                    "- Conduct vehicle checking drives.\n\n"
-                )
-
+                recs = "Deploy additional police personnel, increase night patrols, activate CCTV surveillance, conduct vehicle checking drives."
+                badge_class = "bg-danger"
             elif risk == "High":
-                report += (
-                    f"🟠 {hotspot['area']}\n"
-                    "- Increase police visibility.\n"
-                    "- Schedule regular patrols.\n"
-                    "- Monitor suspicious activities.\n\n"
-                )
-
+                recs = "Increase police visibility, schedule regular patrols, monitor suspicious activities."
+                badge_class = "bg-warning text-dark"
             elif risk == "Medium":
-                report += (
-                    f"🟡 {hotspot['area']}\n"
-                    "- Continue routine patrol.\n"
-                    "- Monitor crime trends weekly.\n\n"
-                )
-
+                recs = "Continue routine patrol, monitor crime trends weekly."
+                badge_class = "bg-info text-dark"
             else:
-                report += (
-                    f"🟢 {hotspot['area']}\n"
-                    "- Maintain normal surveillance.\n\n"
-                )
+                recs = "Maintain normal surveillance."
+                badge_class = "bg-success"
 
+            report += f"""
+      <div class="list-group-item py-2 px-0 bg-transparent small">
+        <div class="d-flex w-100 justify-content-between">
+          <strong class="mb-1">{hotspot['area']}</strong>
+          <span class="badge {badge_class}">{risk}</span>
+        </div>
+        <p class="mb-0 text-muted">{recs}</p>
+      </div>
+"""
         top_area = hotspots[0]
-
-        report += "=" * 45 + "\n"
-        report += "📌 SUMMARY\n"
-        report += "=" * 45 + "\n\n"
-
-        report += (
-            f"The area requiring immediate attention is "
-            f"{top_area['area']} with "
-            f"{top_area['crime_count']} reported crimes.\n\n"
-        )
-
-        report += (
-            "Recommendation:\n"
-            "Prioritize deployment of police personnel, "
-            "increase surveillance, and conduct preventive "
-            "patrolling in this area."
-        )
-
+        report += f"""
+    </div>
+    <div class="alert alert-warning mt-2 mb-0 small">
+      <strong>📌 SUMMARY:</strong> The area requiring immediate attention is <strong>{top_area['area']}</strong> with {top_area['crime_count']} reported crimes. Prioritize deployment of police personnel, increase surveillance, and conduct preventive patrolling in this area.
+    </div>
+  </div>
+</div>
+"""
         return report
 
     except Exception as e:

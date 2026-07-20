@@ -9,6 +9,7 @@ urlpatterns = [
     path("crimes/", views.crime_list, name="crime_list"),
     path("api/analytics/", views.crime_analytics, name="crime_analytics"),
     path("ai/", ai_assistant),
+    path("ai-chat/", views.ai_chat, name="ai_chat"),
     path(
     "crime/<int:crime_id>/",
     views.crime_detail,
@@ -91,10 +92,21 @@ path(
     views.hotspot_api,
     name="hotspot_api",
 ),
- path(
+    path(
         "api/predict/",
         views.predict_api,
         name="predict_api"
     ),
+    path(
+        "api/suspects/",
+        views.suspects_api,
+        name="suspects_api"
+    ),
+    path(
+        "api/deployment/",
+        views.deployment_api,
+        name="deployment_api"
+    ),
 ]
+
 

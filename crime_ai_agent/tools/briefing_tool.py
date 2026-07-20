@@ -66,15 +66,45 @@ Keep the briefing concise and professional.
             "stream": False
         }
 
-        response = requests.post(
-            OLLAMA_URL,
-            json=payload
-        )
+        try:
+            response = requests.post(
+                OLLAMA_URL,
+                json=payload,
+                timeout=5
+            )
 
-        if response.status_code != 200:
-            return response.text
+            if response.status_code == 200:
+                return response.json()["response"]
+        except Exception:
+            pass
 
-        return response.json()["response"]
+        # Fallback structured briefing
+        fallback = "🚔 Crime Intelligence Briefing (System Fallback)\n"
+        fallback += "=" * 45 + "\n\n"
+        fallback += "1. Overall Situation\n"
+        fallback += f"   - Total Registered Crimes: {analytics.get('total_crimes', 0)}\n"
+        fallback += f"   - Active Investigations: {analytics.get('active_cases', 0)}\n"
+        fallback += f"   - Solved Cases: {analytics.get('solved_cases', 0)}\n\n"
+
+        fallback += "2. Crime Statistics & Severity\n"
+        fallback += f"   - High Severity Crimes: {analytics.get('high_severity', 0)}\n"
+        fallback += f"   - Critical Severity Crimes: {analytics.get('critical_severity', 0)}\n\n"
+
+        fallback += "3. Top Hotspots\n"
+        for i, hotspot in enumerate(hotspots[:3], 1):
+            fallback += f"   {i}. Area: {hotspot['area']} ({hotspot['risk']} Risk, {hotspot['crime_count']} crimes)\n"
+
+        fallback += "\n4. High Risk Assessment\n"
+        fallback += "   Critical areas show elevated criminal activity. High vigilance is required.\n\n"
+
+        fallback += "5. Deployment Strategy\n"
+        fallback += "   Prioritize personnel deployment, regular beats, and CCTV check drives in 'High' and 'Very High' risk areas.\n\n"
+
+        fallback += "6. Officer Recommendations\n"
+        fallback += "   - Monitor suspicious activities at hotspots.\n"
+        fallback += "   - Coordinate with assigned investigation officers.\n"
+
+        return fallback
 
     except Exception as e:
-        return str(e)
+        return f"Error occurred: {str(e)}"

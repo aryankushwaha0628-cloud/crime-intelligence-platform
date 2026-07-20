@@ -68,12 +68,41 @@ Keep the answer professional.
             "stream": False
         }
 
-        llm = requests.post(
-            OLLAMA_URL,
-            json=payload
-        )
+        try:
+            llm = requests.post(
+                OLLAMA_URL,
+                json=payload,
+                timeout=5
+            )
 
-        return llm.json()["response"]
+            if llm.status_code == 200:
+                return llm.json()["response"]
+        except Exception:
+            pass
+
+        # Fallback structured response
+        fallback = f"🕵️ Crime Investigation Summary (System Fallback)\n"
+        fallback += "=" * 45 + "\n\n"
+        fallback += "1. Investigation Summary\n"
+        fallback += f"   - Searched and analyzed {len(crimes)} crime records.\n\n"
+
+        fallback += "2. Criminal Activity Patterns\n"
+        fallback += f"   - Identified Areas: {', '.join(set([c['area'] for c in crimes]))}\n"
+        fallback += f"   - Identified Crime Types: {', '.join(set([c['crime_type'] for c in crimes]))}\n\n"
+
+        fallback += "3. Key Findings\n"
+        high_severity_count = len([c for c in crimes if c['severity'] in ['High', 'Critical']])
+        fallback += f"   - High/Critical Severity cases: {high_severity_count} out of {len(crimes)}\n"
+        fallback += f"   - Active status count: {len([c for c in crimes if c['status'].lower() == 'active'])} cases\n\n"
+
+        fallback += "4. Possible Reasons\n"
+        fallback += "   - High crime rate in specific sectors may indicate target-rich environments or surveillance gaps.\n\n"
+
+        fallback += "5. Recommended Police Actions\n"
+        fallback += "   - Deploy targeted patrols to the areas identified.\n"
+        fallback += "   - Speed up resolution of critical and active cases.\n"
+
+        return fallback
 
     except Exception as e:
-        return str(e)
+        return f"Error occurred: {str(e)}"
