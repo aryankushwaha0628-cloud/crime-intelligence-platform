@@ -1,490 +1,231 @@
 {% extends "base.html" %}
 
-{% block content %}
+{% block title %}
+AI Assistant
+{% endblock %}
 
+{% block content %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
 
-<style>
-    /* Hide navbar and messages container on AI Chat page */
-    .navbar {
-        display: none !important;
-    }
-    
-    .container.mt-3 {
-        display: none !important;
-    }
-    
-    #content-wrapper {
-        margin-top: 0 !important;
-    }
-
-    .ai-chat-container {
-        height: 100vh;
-        display: flex;
-        gap: 15px;
-        padding: 15px;
-    }
-
-    .chat-section {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        background: white;
-        border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        overflow: hidden;
-    }
-
-    .chat-header {
-        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
-        color: white;
-        padding: 15px 20px;
-        font-size: 18px;
-        font-weight: 600;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    #chat-box {
-        flex: 1;
-        overflow-y: auto;
-        padding: 20px;
-        background: #f8f9fa;
-    }
-
-    .chat-input-area {
-        padding: 15px 20px;
-        background: white;
-        border-top: 1px solid #ddd;
-    }
-
-    .chat-input-group {
-        display: flex;
-        gap: 10px;
-    }
-
-    .chat-input-group input {
-        flex: 1;
-        padding: 12px 15px;
-        border: 1px solid #ddd;
-        border-radius: 5px;
-        font-size: 14px;
-    }
-
-    .chat-input-group button {
-        padding: 12px 25px;
-        background: #007bff;
-        color: white;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        font-weight: 600;
-        transition: background 0.3s;
-    }
-
-    .chat-input-group button:hover {
-        background: #0056b3;
-    }
-
-    .map-section {
-        flex: 0 0 20%;
-        background: white;
-        border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .intro-alert {
-        position: relative;
-    }
-
-    .intro-alert .close-intro {
-        position: absolute;
-        top: 10px;
-        right: 10px;
-        background: none;
-        border: none;
-        font-size: 24px;
-        cursor: pointer;
-        color: #0c5460;
-        padding: 0;
-        width: 30px;
-        height: 30px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 4px;
-        transition: background 0.2s;
-    }
-
-    .intro-alert .close-intro:hover {
-        background: rgba(0,0,0,0.1);
-    }
-
-    .intro-alert.hidden {
-        display: none;
-    }
-
-    .map-header {
-        background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
-        color: white;
-        padding: 15px 20px;
-        font-size: 18px;
-        font-weight: 600;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    #map {
-        flex: 1;
-        min-height: 500px;
-    }
-
-    .top-navbar-custom {
-        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-        padding: 10px 20px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    .home-btn {
-        background: #007bff;
-        color: white !important;
-        padding: 8px 16px;
-        border-radius: 5px;
-        text-decoration: none;
-        font-weight: 600;
-        transition: background 0.3s;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .home-btn:hover {
-        background: #0056b3;
-        text-decoration: none;
-        color: white !important;
-    }
-
-    .title-section {
-        color: white;
-        font-size: 20px;
-        font-weight: 700;
-        margin: 0;
-    }
-
-    ::-webkit-scrollbar {
-        width: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
-        background: #f1f1f1;
-    }
-
-    ::-webkit-scrollbar-thumb {
-        background: #888;
-        border-radius: 4px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-        background: #555;
-    }
-</style>
-
-<!-- Custom Top Bar -->
-<div class="top-navbar-custom">
-    <h3 class="title-section">🤖 Crime Intelligence AI Assistant</h3>
-    <a href="/" class="home-btn">
-        🏠 Home
-    </a>
+<div class="mb-6 flex justify-between items-center">
+    <div>
+        <h1 class="text-2xl font-bold text-white mb-1">🤖 Crime Intelligence AI</h1>
+        <p class="text-sm text-slate-400">Ask questions, predict crimes, and analyze hotspots</p>
+    </div>
 </div>
 
-<!-- Main Chat Container -->
-<div class="ai-chat-container">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-140px)]">
 
-    <!-- Chat Section -->
-    <div class="chat-section">
-        <div class="chat-header">
-            💬 AI Chat Assistant
-        </div>
-
-        <div id="chat-box">
-            <div class="alert alert-primary intro-alert" id="intro-alert">
-                <button class="close-intro" onclick="document.getElementById('intro-alert').classList.add('hidden')">×</button>
-                <h5>Welcome 👋</h5>
-                <p>Ask me anything about:</p>
-                <ul class="mb-0">
-                    <li>Crime Search</li>
-                    <li>Crime Prediction</li>
-                    <li>Crime Analytics</li>
-                    <li>Crime Reports</li>
-                    <li>Crime Hotspots</li>
-                    <li>Risk Analysis</li>
-                </ul>
-            </div>
-        </div>
-
+    <!-- Chat -->
+    <div class="lg:col-span-7 flex flex-col bg-[#111827] border border-slate-800 rounded-xl shadow-sm overflow-hidden h-full">
         
+        <div class="bg-slate-800/50 border-b border-slate-800 px-5 py-3 flex items-center justify-between">
+            <h3 class="text-white font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-robot text-indigo-400"></i> AI Chat Assistant
+            </h3>
+        </div>
 
-        <div class="chat-input-area">
-            <div class="chat-input-group">
-                <input
-                    type="text"
-                    id="message"
-                    class="form-control"
-                    placeholder="Ask AI anything...">
-                <button id="send-btn">
-                    Send
+        <div id="chat-box" class="flex-1 overflow-y-auto p-5 space-y-4 bg-[#0a0f18]">
+            
+            <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white flex-shrink-0">
+                    <i class="fa-solid fa-robot text-sm"></i>
+                </div>
+                <div class="bg-[#1e293b] text-slate-200 px-4 py-3 rounded-2xl rounded-tl-none text-sm max-w-[85%] border border-slate-700/50 shadow-sm">
+                    <h5 class="font-bold text-white mb-2">Welcome 👋</h5>
+                    <p class="mb-2">Ask me anything about:</p>
+                    <ul class="list-disc list-inside space-y-1 text-slate-300">
+                        <li>Crime Search</li>
+                        <li>Crime Prediction</li>
+                        <li>Crime Analytics</li>
+                        <li>Crime Reports</li>
+                        <li>Hotspots</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="p-4 bg-slate-800/30 border-t border-slate-800">
+            <div class="relative flex items-center">
+                <input type="text" id="message" placeholder="Ask AI anything..." 
+                    class="w-full bg-slate-800 border border-slate-700 rounded-full pl-5 pr-14 py-3 text-sm text-slate-200 outline-none focus:border-indigo-500 transition">
+                <button id="send-btn" class="absolute right-2 top-1/2 transform -translate-y-1/2 w-8 h-8 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
                 </button>
             </div>
         </div>
+
     </div>
 
-    <!-- Map Section -->
-    <div class="map-section">
-        <div class="map-header">
-            📍 Live Crime Map
+    <!-- Map -->
+    <div class="lg:col-span-5 flex flex-col bg-[#111827] border border-slate-800 rounded-xl shadow-sm overflow-hidden h-full">
+        <div class="bg-slate-800/50 border-b border-slate-800 px-5 py-3 flex items-center justify-between">
+            <h3 class="text-white font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-map-location-dot text-green-400"></i> Live Crime Map
+            </h3>
         </div>
-        <div id="map"></div>
+        
+        <div class="flex-1 w-full bg-slate-900 relative">
+            <div id="map" class="absolute inset-0 z-0"></div>
+        </div>
     </div>
 
 </div>
 
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
 
 <script>
-
-const map = L.map('map').setView([15.3173, 75.7139], 7);
-
-L.tileLayer(
-    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    {
-        attribution: '© OpenStreetMap'
-    }
-).addTo(map);
-
-// Fetch crimes and populate map markers & heat layer
-async function loadLiveCrimeMapData() {
-    try {
-        const response = await fetch("/api/crimes/");
-        if (!response.ok) return;
-        const crimes = await response.json();
-
-        const heatData = [];
-        crimes.forEach(crime => {
-            if (crime.latitude && crime.longitude) {
-                const marker = L.marker([crime.latitude, crime.longitude]).addTo(map)
-                    .bindPopup(`<b>${crime.title}</b><br>Area: ${crime.area}<br>Type: ${crime.crime_type}<br>Status: ${crime.status}`);
-                marker._crimeId = crime.crime_id;
-                marker._area = crime.area;
-                window.liveMapMarkers = window.liveMapMarkers || {};
-                window.liveMapMarkers[crime.crime_id] = marker;
-                heatData.push([crime.latitude, crime.longitude, 1]);
-            }
-        });
-
-        if (heatData.length > 0) {
-            L.heatLayer(heatData, {
-                radius: 30,
-                blur: 20,
-                maxZoom: 12
-            }).addTo(map);
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize map
+    const map = L.map('map').setView([20.5937, 78.9629], 5);
+    
+    // Dark theme map tiles for better integration
+    L.tileLayer(
+        'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+        {
+            attribution: '© OpenStreetMap contributors © CARTO',
+            subdomains: 'abcd',
+            maxZoom: 20
         }
-    } catch (e) {
-        console.error("Error loading live crime map data:", e);
-    }
-}
-loadLiveCrimeMapData();
+    ).addTo(map);
 
-// Quick intent buttons
-document.querySelectorAll('.quick-intent').forEach(btn => {
-    btn.addEventListener('click', () => {
-        const prompt = btn.dataset.prompt || '';
-        input.value = prompt;
-        sendMessage();
+    // Chat logic
+    const chatBox = document.getElementById("chat-box");
+    const input = document.getElementById("message");
+    const button = document.getElementById("send-btn");
+    
+    let isProcessing = false;
+    
+    button.addEventListener("click", sendMessage);
+    
+    input.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            sendMessage();
+        }
     });
-});
 
-// Export chat to simple HTML file
-document.getElementById('export-chat').addEventListener('click', () => {
-    const contents = chatBox.innerHTML;
-    const blob = new Blob([`<html><body>${contents}</body></html>`], {type: 'text/html'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'ai_chat_export.html';
-    a.click();
-    URL.revokeObjectURL(url);
-});
-
-
-const chatBox = document.getElementById("chat-box");
-const input = document.getElementById("message");
-const button = document.getElementById("send-btn");
-
-let isProcessing = false;
-
-button.addEventListener("click", sendMessage);
-
-input.addEventListener("keydown", function(e) {
-    if (e.key === "Enter") {
-        e.preventDefault();
-        sendMessage();
-    }
-});
-
-async function sendMessage() {
-
-    if (isProcessing) return;
-
-    const msg = input.value.trim();
-
-    if (msg === "") return;
-
-    isProcessing = true;
-
-    button.disabled = true;
-    input.disabled = true;
-
-    chatBox.innerHTML += `
-        <div class="text-end mb-3">
-            <span class="badge bg-primary p-3">
-                ${msg}
-            </span>
-        </div>
-    `;
-
-    input.value = "";
-
-    const loadingId = "loading-" + Date.now();
-
-    chatBox.innerHTML += `
-        <div id="${loadingId}" class="mb-3">
-            <span class="badge bg-secondary p-3">
-                ⏳ Thinking...
-            </span>
-        </div>
-    `;
-
-    chatBox.scrollTop = chatBox.scrollHeight;
-
-    try {
-
-        const response = await fetch("/ai/", {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": getCookie("csrftoken")
-            },
-
-            body: JSON.stringify({
-                query: msg
-            })
-
-        });
-
-        const data = await response.json();
-
-        document.getElementById(loadingId).remove();
-
+    async function sendMessage() {
+        if (isProcessing) return;
+        
+        const msg = input.value.trim();
+        if (msg === "") return;
+        
+        isProcessing = true;
+        button.disabled = true;
+        input.disabled = true;
+        
+        // Append user message
         chatBox.innerHTML += `
-            <div class="mb-3">
-                <div class="alert alert-success">
-                    ${data.response}
+            <div class="flex items-start justify-end gap-3 mb-4">
+                <div class="bg-indigo-600 text-white px-4 py-3 rounded-2xl rounded-tr-none text-sm max-w-[85%] shadow-sm">
+                    ${msg}
+                </div>
+                <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-slate-300 flex-shrink-0 text-xs">
+                    You
                 </div>
             </div>
         `;
-
-        // Try to detect referenced crime ids or areas and highlight markers
-        try {
-            const text = (data.response || '').toLowerCase();
-            // detect crime id pattern CRxxx
-            const idMatch = text.match(/cr\s*0*([0-9]{1,4})/i);
-            if (idMatch) {
-                const cid = 'CR' + idMatch[1].padStart(3, '0');
-                if (window.liveMapMarkers && window.liveMapMarkers[cid]) {
-                    const m = window.liveMapMarkers[cid];
-                    map.setView(m.getLatLng(), 12);
-                    m.openPopup();
-                }
-            } else {
-                // find first area name mentioned that's equal to marker._area
-                if (window.liveMapMarkers) {
-                    for (const mid in window.liveMapMarkers) {
-                        const m = window.liveMapMarkers[mid];
-                        if (m._area && text.includes(m._area.toLowerCase())) {
-                            map.setView(m.getLatLng(), 12);
-                            m.openPopup();
-                            break;
-                        }
-                    }
-                }
-            }
-        } catch (e) {
-            console.error('Error highlighting markers:', e);
-        }
-
-    } catch (error) {
-
-        document.getElementById(loadingId).remove();
-
+        
+        input.value = "";
+        
+        const loadingId = "loading-" + Date.now();
+        
+        // Append loading indicator
         chatBox.innerHTML += `
-            <div class="alert alert-danger">
-                Failed to connect to AI server.
+            <div id="${loadingId}" class="flex items-start gap-3 mb-4">
+                <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white flex-shrink-0">
+                    <i class="fa-solid fa-robot text-sm"></i>
+                </div>
+                <div class="bg-[#1e293b] text-slate-400 px-4 py-3 rounded-2xl rounded-tl-none text-sm border border-slate-700/50 shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> Thinking...
+                </div>
             </div>
         `;
-
-    } finally {
-
-        isProcessing = false;
-
-        button.disabled = false;
-        input.disabled = false;
-
-        input.focus();
-
+        
         chatBox.scrollTop = chatBox.scrollHeight;
-
-    }
-
-}
-
-function getCookie(name) {
-
-    let cookieValue = null;
-
-    if (document.cookie) {
-
-        const cookies = document.cookie.split(";");
-
-        for (let cookie of cookies) {
-
-            cookie = cookie.trim();
-
-            if (cookie.startsWith(name + "=")) {
-
-                cookieValue = decodeURIComponent(
-                    cookie.substring(name.length + 1)
-                );
-
-                break;
-
-            }
-
+        
+        try {
+            const response = await fetch("/ai/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCookie("csrftoken")
+                },
+                body: JSON.stringify({ query: msg })
+            });
+            
+            const data = await response.json();
+            document.getElementById(loadingId).remove();
+            
+            // Format markdown or line breaks simply for now (if any)
+            const formattedResponse = data.response.replace(/\n/g, '<br>');
+            
+            chatBox.innerHTML += `
+                <div class="flex items-start gap-3 mb-4">
+                    <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white flex-shrink-0">
+                        <i class="fa-solid fa-robot text-sm"></i>
+                    </div>
+                    <div class="bg-[#1e293b] text-slate-200 px-4 py-3 rounded-2xl rounded-tl-none text-sm max-w-[85%] border border-slate-700/50 shadow-sm">
+                        ${formattedResponse}
+                    </div>
+                </div>
+            `;
+            
+        } catch (error) {
+            document.getElementById(loadingId).remove();
+            
+            chatBox.innerHTML += `
+                <div class="flex items-start gap-3 mb-4">
+                    <div class="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center text-white flex-shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+                    </div>
+                    <div class="bg-red-500/10 text-red-400 border border-red-500/20 px-4 py-3 rounded-2xl rounded-tl-none text-sm max-w-[85%] shadow-sm">
+                        Failed to connect to AI server. Please try again.
+                    </div>
+                </div>
+            `;
+            
+        } finally {
+            isProcessing = false;
+            button.disabled = false;
+            input.disabled = false;
+            input.focus();
+            chatBox.scrollTop = chatBox.scrollHeight;
         }
-
     }
 
-}
-
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie) {
+            const cookies = document.cookie.split(";");
+            for (let cookie of cookies) {
+                cookie = cookie.trim();
+                if (cookie.startsWith(name + "=")) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
 </script>
 
+<style>
+/* Leaflet map tweaks for dark theme */
+.leaflet-container {
+    background: #0a0f18;
+}
+.leaflet-control-zoom a {
+    background-color: #1e293b !important;
+    color: #94a3b8 !important;
+    border-color: #334155 !important;
+}
+.leaflet-control-zoom a:hover {
+    background-color: #334155 !important;
+    color: #f8fafc !important;
+}
+</style>
 {% endblock %}

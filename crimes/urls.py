@@ -11,17 +11,17 @@ urlpatterns = [
     path("ai/", ai_assistant),
     path("ai-chat/", views.ai_chat, name="ai_chat"),
     path(
-    "crime/<int:crime_id>/",
+    "crime/<str:crime_id>/",
     views.crime_detail,
     name="crime_detail"
 ),
     path(
-    "crime/<int:crime_id>/edit/",
+    "crime/<str:crime_id>/edit/",
     views.edit_crime,
     name="edit_crime",
 ),
     path(
-    "crime/<int:crime_id>/delete/",
+    "crime/<str:crime_id>/delete/",
     views.delete_crime,
     name="delete_crime",
 ),
@@ -36,7 +36,7 @@ urlpatterns = [
     name="suspect_list",
 ),
     path(
-    "suspect/<int:suspect_id>/",
+    "suspect/<str:suspect_id>/",
     views.suspect_detail,
     name="suspect_detail",
 ),
@@ -106,6 +106,11 @@ path(
         "api/deployment/",
         views.deployment_api,
         name="deployment_api"
+    ),
+    path(
+        "api/search-by-coordinates/",
+        views.search_by_coordinates,
+        name="search_by_coordinates"
     ),
 ]
 

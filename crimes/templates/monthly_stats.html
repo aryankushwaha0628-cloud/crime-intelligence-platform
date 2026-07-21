@@ -1,108 +1,87 @@
-{% extends 'intelligence_base.html' %}
-
-{% block intelligence_content %}
-
-<h2 class="mb-4">Monthly Statistics</h2>
-
-<div class="card">
-
-    <div class="card-header bg-primary text-white">
-        Monthly Crime Statistics
+<div class="bg-[#111827] border border-slate-800 rounded-xl p-5 shadow-sm h-full flex flex-col">
+    <div class="flex justify-between items-center mb-2">
+        <h3 class="text-white font-semibold">Monthly Statistics</h3>
+        <a href="#" class="text-xs text-indigo-400 hover:text-indigo-300">View Full Report</a>
     </div>
-
-    <div class="card-body">
-
-        <table class="table table-bordered">
-
-            <thead>
-                <tr>
-                    <th>Month</th>
-                    <th>Total Crimes</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                {% for item in monthly_data %}
-
-                <tr>
-                    <td>{{ item.month }}</td>
-                    <td>{{ item.total }}</td>
-                </tr>
-
-                {% empty %}
-
-                <tr>
-                    <td colspan="2" class="text-center">
-                        No Monthly Data Available
-                    </td>
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
+    
+    <div class="flex-1 flex flex-col justify-end min-h-[200px]">
+        <canvas id="monthlyStatsChart"></canvas>
     </div>
-
-</div>
-
-<div class="card mt-4">
-
-    <div class="card-header bg-success text-white">
-        Monthly Crime Chart
-    </div>
-
-    <div class="card-body">
-
-        <canvas id="monthlyChart"></canvas>
-
-    </div>
-
 </div>
 
 <script>
-
-const monthlyLabels = [
-
-{% for item in monthly_data %}
-    "Month {{ item.month }}",
-{% endfor %}
-
-];
-
-const monthlyValues = [
-
-{% for item in monthly_data %}
-    {{ item.total }},
-{% endfor %}
-
-];
-
-const monthlyCtx = document.getElementById("monthlyChart");
-
-if (monthlyCtx && typeof Chart !== "undefined") {
-
-    new Chart(monthlyCtx, {
-
-        type: "line",
-
-        data: {
-
-            labels: monthlyLabels,
-
-            datasets: [{
-                label: "Total Crimes",
-                data: monthlyValues
-            }]
-
+    document.addEventListener('DOMContentLoaded', function() {
+        const statsCtx = document.getElementById('monthlyStatsChart');
+        if (statsCtx) {
+            new Chart(statsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May'],
+                    datasets: [
+                        {
+                            label: 'Total Crimes',
+                            data: [35, 45, 38, 48, 40, 50],
+                            backgroundColor: '#6366f1', // Indigo
+                            borderRadius: 4,
+                            barPercentage: 0.6,
+                            categoryPercentage: 0.8
+                        },
+                        {
+                            label: 'Solved Cases',
+                            data: [15, 25, 20, 30, 22, 28],
+                            backgroundColor: '#22c55e', // Green
+                            borderRadius: 4,
+                            barPercentage: 0.6,
+                            categoryPercentage: 0.8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            align: 'end',
+                            labels: {
+                                color: '#94a3b8',
+                                boxWidth: 8,
+                                boxHeight: 8,
+                                usePointStyle: true,
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 50,
+                            grid: {
+                                color: 'rgba(255,255,255,0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { size: 10 },
+                                stepSize: 10
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { size: 10 }
+                            }
+                        }
+                    }
+                }
+            });
         }
-
     });
-
-}
-
 </script>
-
-{% endblock %}

@@ -1,126 +1,125 @@
-{% extends 'dashboard_base.html' %}
+{% extends 'base.html' %}
 
-{% block dashboard_content %}
+{% block title %}
+Crime Map
+{% endblock %}
 
-<link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet/dist/leaflet.css"
-/>
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
 
-<h2 class="mb-4">Crime Map</h2>
-
-<div class="card shadow">
-
-    <div class="card-body">
-
-        <div class="mb-3">
-            <form id="mapFilterForm" method="get" class="form-inline">
-                <input type="text" name="search" placeholder="Search area or crime id" class="form-control mr-2" style="width:300px">
-                <button class="btn btn-primary">Search</button>
-            </form>
-        </div>
-
-        <div id="map" style="height: 650px;"></div>
-
+<div class="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div>
+        <h1 class="text-2xl font-bold text-white mb-1">Crime Map</h1>
+        <p class="text-sm text-slate-400">Geospatial analysis of crime incidents</p>
     </div>
+    
+    <!-- Location Search Form -->
+    <div class="flex items-center gap-3 bg-[#111827] border border-slate-800 p-2 rounded-lg shadow-sm">
+        <input type="number" step="any" id="search-lat" placeholder="Latitude" 
+            class="w-28 bg-slate-800/50 border border-slate-700 rounded-md px-3 py-1.5 text-sm text-slate-200 outline-none focus:border-indigo-500 transition">
+        <input type="number" step="any" id="search-lng" placeholder="Longitude" 
+            class="w-28 bg-slate-800/50 border border-slate-700 rounded-md px-3 py-1.5 text-sm text-slate-200 outline-none focus:border-indigo-500 transition">
+        <button id="search-loc-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-1.5 rounded-md text-sm font-medium transition-colors">
+            <i class="fa-solid fa-location-crosshairs mr-1"></i> Go
+        </button>
+    </div>
+</div>
 
+<div class="bg-[#111827] border border-slate-800 rounded-xl shadow-sm overflow-hidden h-[calc(100vh-140px)]">
+    <div class="bg-slate-800/50 border-b border-slate-800 px-5 py-3 flex items-center justify-between">
+        <h3 class="text-white font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-map-location-dot text-indigo-400"></i> Interactive Crime Heatmap
+        </h3>
+    </div>
+    <div id="map" class="w-full h-full bg-[#0a0f18] relative z-0"></div>
 </div>
 
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
 
 <script>
+document.addEventListener('DOMContentLoaded', function() {
+    var map = L.map('map').setView([15.3173, 75.7139], 7);
 
-// Center the map on India by default and restrict pan/zoom to India bounds.
-var map = L.map('map', {maxBoundsViscosity: 1.0}).setView([22.0, 79.0], 5);
+    var southWest = L.latLng(11.5, 74.0);
+    var northEast = L.latLng(18.8, 78.8);
+    var bounds = L.latLngBounds(southWest, northEast);
+    map.setMaxBounds(bounds);
 
-// Mainland India bounding box
-var INDIA_MIN_LAT = 6.55;
-var INDIA_MIN_LNG = 68.0;
-var INDIA_MAX_LAT = 37.1;
-var INDIA_MAX_LNG = 97.4;
-
-var southWest = L.latLng(INDIA_MIN_LAT, INDIA_MIN_LNG);
-var northEast = L.latLng(INDIA_MAX_LAT, INDIA_MAX_LNG);
-var bounds = L.latLngBounds(southWest, northEast);
-
-map.setMaxBounds(bounds);
-map.setMinZoom(4);
-map.setMaxZoom(12);
-
-L.tileLayer(
-    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    {
-        attribution: '&copy; OpenStreetMap contributors'
-    }
-).addTo(map);
-
-var points = [];
-{% for crime in crimes %}
-
-var m = L.marker([
-    {{ crime.latitude }},
-    {{ crime.longitude }}
-]);
-m.addTo(map)
-.bindPopup(
-    "<b>{{ crime.title }}</b><br>" +
-    "Area: {{ crime.area }}<br>" +
-    "Type: {{ crime.crime_type }}<br>" +
-    "Status: {{ crime.status }}"
-);
-points.push([{{ crime.latitude }}, {{ crime.longitude }}]);
-
-{% endfor %}
-
-var heatData = [
-
-{% for crime in crimes %}
-
-[
-    {{ crime.latitude }},
-    {{ crime.longitude }},
-    1
-],
-
-{% endfor %}
-
-];
-
-L.heatLayer(
-    heatData,
-    {
-        radius: 30,
-        blur: 20,
-        maxZoom: 12
-    }
-).addTo(map);
-
-// If search parameters provided, center map on the filtered crimes
-var urlParams = new URLSearchParams(window.location.search);
-var hasFilter = urlParams.has('search');
-
-if (points.length > 0) {
-    // compute bounds
-    var bounds = L.latLngBounds(points);
-    if (hasFilter) {
-        map.fitBounds(bounds.pad(0.15));
-    } else {
-        // if no filter, keep default view but ensure all points are visible at least
-        if (!map.getBounds().contains(bounds)) {
-            map.fitBounds(bounds);
+    L.tileLayer(
+        'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+        {
+            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+            subdomains: 'abcd',
+            maxZoom: 20
         }
+    ).addTo(map);
+
+    var heatData = [];
+
+    {% for crime in crimes %}
+        {% if crime.latitude and crime.longitude %}
+            L.marker([{{ crime.latitude }}, {{ crime.longitude }}]).addTo(map)
+            .bindPopup(
+                "<div style='color: #020617;'>" +
+                "<b>{{ crime.title|escapejs }}</b><br>" +
+                "Area: {{ crime.area|escapejs }}<br>" +
+                "Type: {{ crime.crime_type|escapejs }}<br>" +
+                "Status: <b>{{ crime.status|escapejs }}</b>" +
+                "</div>"
+            );
+            
+            heatData.push([{{ crime.latitude }}, {{ crime.longitude }}, 1]);
+        {% endif %}
+    {% endfor %}
+
+    if(heatData.length > 0) {
+        L.heatLayer(
+            heatData,
+            {
+                radius: 30,
+                blur: 20,
+                maxZoom: 12
+            }
+        ).addTo(map);
     }
-} else if (hasFilter) {
-    // no points found for filter: try geocoding area (optional) or keep default
-    // Could integrate a geocoding API here to center on the searched area
-}
 
-// Allow form to submit and reload map with query params
-document.getElementById('mapFilterForm').addEventListener('submit', function(e){
-    // let the form submit normally
+    // Location Search Logic
+    var searchMarker = null;
+    document.getElementById('search-loc-btn').addEventListener('click', function() {
+        var lat = parseFloat(document.getElementById('search-lat').value);
+        var lng = parseFloat(document.getElementById('search-lng').value);
+        
+        if (!isNaN(lat) && !isNaN(lng)) {
+            map.setView([lat, lng], 13);
+            
+            if (searchMarker) {
+                map.removeLayer(searchMarker);
+            }
+            
+            searchMarker = L.marker([lat, lng]).addTo(map)
+                .bindPopup("<b>Searched Location</b><br>" + lat + ", " + lng)
+                .openPopup();
+        } else {
+            alert('Please enter valid Latitude and Longitude values.');
+        }
+    });
 });
-
 </script>
 
+<style>
+/* Leaflet tweaks for dark theme */
+.leaflet-container {
+    background: #0a0f18;
+}
+.leaflet-control-zoom a {
+    background-color: #1e293b !important;
+    color: #94a3b8 !important;
+    border-color: #334155 !important;
+}
+.leaflet-control-zoom a:hover {
+    background-color: #334155 !important;
+    color: #f8fafc !important;
+}
+</style>
 {% endblock %}

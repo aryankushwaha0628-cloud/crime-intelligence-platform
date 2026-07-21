@@ -14,6 +14,14 @@ class CrimeAdmin(admin.ModelAdmin):
         "assigned_officer",
     )
 
+    readonly_fields = (
+        "crime_id",
+    )
+
+    list_editable = (
+        "status",
+    )
+
     search_fields = (
         "crime_id",
         "title",
@@ -31,6 +39,10 @@ class OfficerAdmin(admin.ModelAdmin):
         "station",
     )
 
+    readonly_fields = (
+        "officer_id",
+    )
+
 
 @admin.register(Suspect)
 class SuspectAdmin(admin.ModelAdmin):
@@ -40,5 +52,14 @@ class SuspectAdmin(admin.ModelAdmin):
         "name",
         "age",
         "phone",
+    )
+
+    readonly_fields = (
+        "suspect_id",
+    )
+
+    search_fields = (
+        "suspect_id",
+        "name",
     )
     

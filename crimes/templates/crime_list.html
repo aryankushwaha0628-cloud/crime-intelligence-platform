@@ -1,147 +1,117 @@
-{% extends 'dashboard_base.html' %}
+{% extends 'base.html' %}
 
-{% block dashboard_content %}
+{% block title %}
+Crime Records
+{% endblock %}
 
-<h2 class="mb-4">All Crime Records</h2>
-<div class="mb-3">
-
-    <a href="{% url 'import_csv' %}"
-       class="btn btn-success">
-
-        Import CSV
-
-    </a>
-
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <div>
+        <h1 class="text-2xl font-bold text-white mb-1">Crime Records</h1>
+        <p class="text-sm text-slate-400">Manage and view all registered crime incidents</p>
+    </div>
+    <div class="flex items-center gap-3">
+        <a href="{% url 'add_crime' %}" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm flex items-center gap-2 transition-colors">
+            <i class="fa-solid fa-plus"></i>
+            Add Crime
+        </a>
+        <a href="{% url 'import_csv' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm flex items-center gap-2 transition-colors">
+            <i class="fa-solid fa-file-import"></i>
+            Import CSV
+        </a>
+    </div>
 </div>
 
-<div class="card shadow">
-
-    <div class="card-body">
-
-        <form method="GET" class="row mb-4">
-
-            <div class="col-md-4">
-                <input
-                    type="text"
-                    name="search"
-                    class="form-control"
-                    placeholder="Search Crime ID, Title, Area..."
-                    value="{{ request.GET.search }}">
+<div class="bg-[#111827] border border-slate-800 rounded-xl shadow-sm">
+    <div class="p-5 border-b border-slate-800">
+        <form method="GET" class="flex flex-col md:flex-row gap-4">
+            <div class="flex-1 relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-slate-400"></i>
+                <input type="text" name="search" placeholder="Search Crime ID, Title, Area..." value="{{ request.GET.search }}"
+                    class="w-full bg-slate-800/50 border border-slate-700 rounded-lg pl-11 pr-4 py-2.5 text-sm text-slate-200 outline-none focus:border-indigo-500 transition">
             </div>
-
-            <div class="col-md-3">
-                <select name="status" class="form-control">
-
+            
+            <div class="w-full md:w-48 relative">
+                <select name="status" class="w-full bg-slate-800/50 border border-slate-700 rounded-lg pl-4 pr-10 py-2.5 text-sm text-slate-200 outline-none focus:border-indigo-500 transition appearance-none">
                     <option value="">All Status</option>
-
-                    <option value="Active"
-                        {% if request.GET.status == "Active" %}
-                            selected
-                        {% endif %}>
-                        Active
-                    </option>
-
-                    <option value="Pending"
-                        {% if request.GET.status == "Pending" %}
-                            selected
-                        {% endif %}>
-                        Pending
-                    </option>
-
+                    <option value="Active" {% if request.GET.status == "Active" %}selected{% endif %}>Active</option>
+                    <option value="Pending" {% if request.GET.status == "Pending" %}selected{% endif %}>Pending</option>
                 </select>
+                <i class="fa-solid fa-chevron-down absolute right-4 top-3.5 text-slate-400 text-xs pointer-events-none"></i>
             </div>
-
-            <div class="col-md-2">
-                <button
-                    type="submit"
-                    class="btn btn-primary w-100">
-                    Filter
-                </button>
-            </div>
-
+            
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition-colors">
+                Filter
+            </button>
         </form>
+    </div>
 
-        <table class="table table-bordered table-striped">
-
-            <thead>
-
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+            <thead class="text-xs text-slate-400 uppercase border-b border-slate-800">
                 <tr>
-                    <th>Crime ID</th>
-                    <th>Title</th>
-                    <th>Type</th>
-                    <th>Area</th>
-                    <th>Status</th>
-                    <th>Severity</th>
+                    <th class="px-5 py-4 font-medium">Crime ID</th>
+                    <th class="px-5 py-4 font-medium">Title</th>
+                    <th class="px-5 py-4 font-medium">Type</th>
+                    <th class="px-5 py-4 font-medium">Area</th>
+                    <th class="px-5 py-4 font-medium">Latitude</th>
+                    <th class="px-5 py-4 font-medium">Longitude</th>
+                    <th class="px-5 py-4 font-medium">Status</th>
+                    <th class="px-5 py-4 font-medium">Severity</th>
                 </tr>
-
             </thead>
-
-            <tbody>
-
+            <tbody class="text-slate-300">
                 {% for crime in crimes %}
-
-                <tr>
-
-                    <td>
-                        <a href="{% url 'crime_detail' crime.id %}">
+                <tr class="border-b border-slate-800/50 hover:bg-slate-800/20 transition-colors">
+                    <td class="px-5 py-4">
+                        <a href="{% url 'crime_detail' crime_id=crime.crime_id %}" class="font-medium text-indigo-400 hover:text-indigo-300">
                             {{ crime.crime_id }}
                         </a>
                     </td>
-
-                    <td>{{ crime.title }}</td>
-
-                    <td>{{ crime.crime_type }}</td>
-
-                    <td>{{ crime.area }}</td>
-
-                    <td>{{ crime.status }}</td>
-
-                    <td>
-
-                        {% if crime.severity == "Critical" %}
-                            <span class="badge bg-danger">
-                                Critical
-                            </span>
-
-                        {% elif crime.severity == "High" %}
-                            <span class="badge bg-warning text-dark">
-                                High
-                            </span>
-
-                        {% elif crime.severity == "Medium" %}
-                            <span class="badge bg-info">
-                                Medium
-                            </span>
-
+                    <td class="px-5 py-4 text-slate-200">{{ crime.title }}</td>
+                    <td class="px-5 py-4">{{ crime.crime_type }}</td>
+                    <td class="px-5 py-4">{{ crime.area }}</td>
+                    <td class="px-5 py-4 text-slate-400 font-mono text-xs">{{ crime.latitude|default:"-" }}</td>
+                    <td class="px-5 py-4 text-slate-400 font-mono text-xs">{{ crime.longitude|default:"-" }}</td>
+                    <td class="px-5 py-4">
+                        {% if crime.status == 'Active' %}
+                            <span class="px-2 py-1 text-[10px] uppercase font-bold text-red-400 bg-red-500/10 border border-red-500/20 rounded">{{ crime.status }}</span>
+                        {% elif crime.status == 'Pending' %}
+                            <span class="px-2 py-1 text-[10px] uppercase font-bold text-yellow-400 bg-yellow-500/10 border border-yellow-500/20 rounded">{{ crime.status }}</span>
                         {% else %}
-                            <span class="badge bg-success">
-                                Low
-                            </span>
-
+                            <span class="px-2 py-1 text-[10px] uppercase font-bold text-green-400 bg-green-500/10 border border-green-500/20 rounded">{{ crime.status }}</span>
                         {% endif %}
-
                     </td>
-
+                    <td class="px-5 py-4">
+                        {% if crime.severity == "Critical" %}
+                            <span class="px-2 py-1 text-xs font-medium text-red-400 bg-red-500/10 rounded-full">
+                                <i class="fa-solid fa-circle text-[8px] mr-1"></i> Critical
+                            </span>
+                        {% elif crime.severity == "High" %}
+                            <span class="px-2 py-1 text-xs font-medium text-orange-400 bg-orange-500/10 rounded-full">
+                                <i class="fa-solid fa-circle text-[8px] mr-1"></i> High
+                            </span>
+                        {% elif crime.severity == "Medium" %}
+                            <span class="px-2 py-1 text-xs font-medium text-blue-400 bg-blue-500/10 rounded-full">
+                                <i class="fa-solid fa-circle text-[8px] mr-1"></i> Medium
+                            </span>
+                        {% else %}
+                            <span class="px-2 py-1 text-xs font-medium text-green-400 bg-green-500/10 rounded-full">
+                                <i class="fa-solid fa-circle text-[8px] mr-1"></i> Low
+                            </span>
+                        {% endif %}
+                    </td>
                 </tr>
-
                 {% empty %}
-
                 <tr>
-
-                    <td colspan="6" class="text-center">
+                    <td colspan="8" class="px-5 py-10 text-center text-slate-500">
+                        <i class="fa-solid fa-folder-open text-4xl mb-3 opacity-50 block"></i>
                         No Crime Records Found
                     </td>
-
                 </tr>
-
                 {% endfor %}
-
             </tbody>
-
         </table>
-
     </div>
-
 </div>
-
 {% endblock %}

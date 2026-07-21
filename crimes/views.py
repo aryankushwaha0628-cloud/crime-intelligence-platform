@@ -13,7 +13,10 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .serializers import CrimeSerializer
 
+import csv
+from io import StringIO
 import pandas as pd
+import math
 
 from .forms import CSVImportForm
 
@@ -33,13 +36,13 @@ def dashboard(request):
     crime_type_data = (
     Crime.objects
     .values("crime_type")
-    .annotate(total=Count("id"))
+    .annotate(total=Count("crime_id"))
     )
     
     top_areas = (
     Crime.objects
     .values("area")
-    .annotate(total=Count("id"))
+    .annotate(total=Count("crime_id"))
     .order_by("-total")
     )
     
@@ -60,7 +63,7 @@ def dashboard(request):
     status_data = (
     Crime.objects
     .values("status")
-    .annotate(total=Count("id"))
+    .annotate(total=Count("crime_id"))
   )
     
     officer_data = (
@@ -75,20 +78,20 @@ def dashboard(request):
     top_hotspots = (
     Crime.objects
     .values("area")
-    .annotate(total=Count("id"))
+    .annotate(total=Count("crime_id"))
     .order_by("-total")
     )
     
     high_severity_crimes = Crime.objects.filter(
     severity__in=["High", "Critical"]
-    ).order_by("-id")[:5]
+    ).order_by("-crime_id")[:5]
 
     context = {
         "total_crimes": total_crimes,
         "active_cases": active_cases,
         "pending_cases": pending_cases,
         "crime_areas": crime_areas,
-        "crimes": crimes.order_by("-id")[:5],
+        "crimes": crimes.order_by("-crime_id")[:5],
         "crime_type_data": crime_type_data,
         "top_areas": top_areas,
         "status_data": status_data,
@@ -117,7 +120,7 @@ def add_crime(request):
                 "Crime record saved successfully!"
             )
 
-            return redirect("dashboard")
+            return redirect("crime_list")
 
         else:
             print(form.errors)
@@ -135,7 +138,7 @@ from django.db.models import Q
     
 def crime_detail(request, crime_id):
 
-    crime = Crime.objects.get(id=crime_id)
+    crime = Crime.objects.get(crime_id=crime_id)
 
     return render(
         request,
@@ -145,7 +148,7 @@ def crime_detail(request, crime_id):
     
 def edit_crime(request, crime_id):
 
-    crime = Crime.objects.get(id=crime_id)
+    crime = Crime.objects.get(crime_id=crime_id)
 
     if request.method == "POST":
 
@@ -165,7 +168,7 @@ def edit_crime(request, crime_id):
 
             return redirect(
                 "crime_detail",
-                crime_id=crime.id
+                crime_id=crime.crime_id
             )
 
     else:
@@ -175,12 +178,15 @@ def edit_crime(request, crime_id):
     return render(
         request,
         "edit_crime.html",
-        {"form": form}
+        {
+            "form": form,
+            "crime": crime,
+        }
     )
     
 def delete_crime(request, crime_id):
 
-    crime = Crime.objects.get(id=crime_id)
+    crime = Crime.objects.get(crime_id=crime_id)
 
     if request.method == "POST":
 
@@ -203,8 +209,13 @@ def crime_list(request):
 
     search = request.GET.get("search")
     status = request.GET.get("status")
+    
+    # Latitude and longitude search
+    latitude = request.GET.get("latitude")
+    longitude = request.GET.get("longitude")
+    radius = request.GET.get("radius", "5")
 
-    crimes = Crime.objects.all().order_by("-id")
+    crimes = Crime.objects.all().order_by("-crime_id")
 
     if search:
         crimes = crimes.filter(
@@ -216,11 +227,42 @@ def crime_list(request):
 
     if status:
         crimes = crimes.filter(status=status)
+    
+    # If latitude and longitude provided, filter by distance
+    if latitude and longitude:
+        try:
+            lat = float(latitude)
+            lon = float(longitude)
+            rad = float(radius)
+            
+            # Get crimes with valid coordinates
+            crimes = crimes.exclude(
+                latitude__isnull=True
+            ).exclude(
+                longitude__isnull=True
+            )
+            
+            # Filter by distance using haversine formula
+            crimes_in_radius = []
+            for crime in crimes:
+                distance = haversine_distance(lat, lon, crime.latitude, crime.longitude)
+                if distance <= rad:
+                    crime.distance_km = round(distance, 2)
+                    crimes_in_radius.append(crime)
+            
+            crimes = crimes_in_radius
+        except ValueError:
+            pass
 
     return render(
         request,
         "crime_list.html",
-        {"crimes": crimes}
+        {
+            "crimes": crimes,
+            "latitude": latitude,
+            "longitude": longitude,
+            "radius": radius
+        }
     )
     
 def officer_list(request):
@@ -245,7 +287,7 @@ def suspect_list(request):
     
 def suspect_detail(request, suspect_id):
 
-    suspect = Suspect.objects.get(id=suspect_id)
+    suspect = Suspect.objects.get(suspect_id=suspect_id)
 
     linked_crimes = Crime.objects.filter(
         suspects=suspect
@@ -347,7 +389,7 @@ def alerts(request):
 
     alert_crimes = Crime.objects.filter(
         severity__in=["High", "Critical"]
-    ).order_by("-id")
+    ).order_by("-crime_id")
 
     return render(
         request,
@@ -363,7 +405,7 @@ def crime_trends(request):
     trend_data = (
         Crime.objects
         .values("crime_type")
-        .annotate(total=Count("id"))
+        .annotate(total=Count("crime_id"))
         .order_by("-total")
     )
 
@@ -382,7 +424,7 @@ def monthly_stats(request):
         Crime.objects
         .annotate(month=ExtractMonth("date"))
         .values("month")
-        .annotate(total=Count("id"))
+        .annotate(total=Count("crime_id"))
         .order_by("month")
     )
 
@@ -400,7 +442,7 @@ def risk_analysis(request):
     risk_data = (
         Crime.objects
         .values("area")
-        .annotate(total=Count("id"))
+        .annotate(total=Count("crime_id"))
         .order_by("-total")
     )
 
@@ -438,7 +480,7 @@ def intelligence_reports(request):
     top_area = (
         Crime.objects
         .values("area")
-        .annotate(total=Count("id"))
+        .annotate(total=Count("crime_id"))
         .order_by("-total")
         .first()
     )
@@ -446,7 +488,7 @@ def intelligence_reports(request):
     top_crime_type = (
         Crime.objects
         .values("crime_type")
-        .annotate(total=Count("id"))
+        .annotate(total=Count("crime_id"))
         .order_by("-total")
         .first()
     )
@@ -477,7 +519,7 @@ def predictions(request):
     prediction_data = (
         Crime.objects
         .values("area")
-        .annotate(total=Count("id"))
+        .annotate(total=Count("crime_id"))
         .order_by("-total")
     )
 
@@ -520,28 +562,62 @@ def import_csv(request):
         if form.is_valid():
 
             csv_file = request.FILES["csv_file"]
+            raw_data = csv_file.read().decode("utf-8", errors="replace")
+            reader = csv.DictReader(StringIO(raw_data))
 
-            df = pd.read_csv(csv_file)
-            print(df.columns.tolist())
-            df.columns = df.columns.str.strip()
+            created = 0
+            skipped = 0
+            for row in reader:
+                row = {k.strip(): (v.strip() if isinstance(v, str) else v) for k, v in row.items()}
+                title = row.get("title")
+                crime_type = row.get("crime_type")
+                area = row.get("area")
+                status = row.get("status", "Pending")
+                severity = row.get("severity", "Medium")
+                date_value = row.get("date")
+                latitude = row.get("latitude")
+                longitude = row.get("longitude")
+                description = row.get("description", "")
 
-            for _, row in df.iterrows():
+                if not title or not crime_type or not area or not date_value:
+                    skipped += 1
+                    continue
+
+                try:
+                    latitude = float(latitude) if latitude not in [None, "", "N/A"] else None
+                except (TypeError, ValueError):
+                    latitude = None
+
+                try:
+                    longitude = float(longitude) if longitude not in [None, "", "N/A"] else None
+                except (TypeError, ValueError):
+                    longitude = None
+
+                try:
+                    date = pd.to_datetime(date_value, errors="coerce").date()
+                except Exception:
+                    date = None
+
+                if not date:
+                    skipped += 1
+                    continue
 
                 Crime.objects.create(
-                    crime_id=row["crime_id"],
-                    title=row["title"],
-                    crime_type=row["crime_type"],
-                    area=row["area"],
-                    status=row["status"],
-                    date=row["date"],
-                    latitude=row["latitude"],
-                    longitude=row["longitude"],
-                    severity=row["severity"]
-                    )
+                    title=title,
+                    crime_type=crime_type,
+                    area=area,
+                    status=status,
+                    date=date,
+                    latitude=latitude,
+                    longitude=longitude,
+                    severity=severity,
+                    description=description,
+                )
+                created += 1
 
             messages.success(
                 request,
-                "CSV Imported Successfully"
+                f"CSV import completed: {created} created, {skipped} skipped."
             )
 
             return redirect("crime_list")
@@ -801,3 +877,95 @@ def deployment_api(request):
         })
 
     return Response(deployments)
+
+
+def haversine_distance(lat1, lon1, lat2, lon2):
+    """
+    Calculate the great circle distance between two points 
+    on the earth (specified in decimal degrees) in kilometers
+    """
+    # Convert decimal degrees to radians
+    lat1, lon1, lat2, lon2 = map(math.radians, [lat1, lon1, lat2, lon2])
+    
+    # Haversine formula
+    dlat = lat2 - lat1
+    dlon = lon2 - lon1
+    a = math.sin(dlat/2)**2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon/2)**2
+    c = 2 * math.asin(math.sqrt(a))
+    r = 6371  # Radius of earth in kilometers
+    
+    return c * r
+
+
+@api_view(["GET"])
+def search_by_coordinates(request):
+    """
+    Search crimes by latitude and longitude with optional radius.
+    
+    Parameters:
+    - latitude: Required. Center latitude
+    - longitude: Required. Center longitude
+    - radius: Optional. Search radius in kilometers (default: 5)
+    - crime_type: Optional. Filter by crime type
+    - status: Optional. Filter by status
+    - severity: Optional. Filter by severity
+    
+    Returns: List of crimes within the specified radius
+    """
+    try:
+        latitude = float(request.GET.get("latitude"))
+        longitude = float(request.GET.get("longitude"))
+        radius = float(request.GET.get("radius", 5))  # Default 5 km
+        
+        # Get all crimes with valid coordinates
+        crimes = Crime.objects.exclude(
+            latitude__isnull=True
+        ).exclude(
+            longitude__isnull=True
+        )
+        
+        # Apply optional filters
+        crime_type = request.GET.get("crime_type")
+        if crime_type:
+            crimes = crimes.filter(crime_type__icontains=crime_type)
+        
+        status = request.GET.get("status")
+        if status:
+            crimes = crimes.filter(status__icontains=status)
+        
+        severity = request.GET.get("severity")
+        if severity:
+            crimes = crimes.filter(severity__icontains=severity)
+        
+        # Filter by distance
+        crimes_in_radius = []
+        for crime in crimes:
+            distance = haversine_distance(
+                latitude, 
+                longitude, 
+                crime.latitude, 
+                crime.longitude
+            )
+            if distance <= radius:
+                crimes_in_radius.append(crime)
+        
+        serializer = CrimeSerializer(crimes_in_radius, many=True)
+        
+        return Response({
+            "center": {
+                "latitude": latitude,
+                "longitude": longitude
+            },
+            "radius_km": radius,
+            "crimes_found": len(crimes_in_radius),
+            "crimes": serializer.data
+        })
+    
+    except ValueError:
+        return Response({
+            "error": "Invalid latitude or longitude format. Must be numeric."
+        }, status=400)
+    except Exception as e:
+        return Response({
+            "error": str(e)
+        }, status=400)

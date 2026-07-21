@@ -1,0 +1,181 @@
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+    <!-- Crime Trend (Line Chart) -->
+    <div class="bg-[#111827] border border-slate-800 rounded-xl p-5 shadow-sm">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-white font-semibold">Crime Trend <span class="text-xs text-slate-400 font-normal ml-1">(Last 6 Months)</span></h3>
+            <select class="bg-transparent text-xs text-slate-400 outline-none cursor-pointer">
+                <option>All Crimes</option>
+            </select>
+        </div>
+        <div class="h-48">
+            <canvas id="crimeTrendChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Crime by Type (Doughnut Chart) -->
+    <div class="bg-[#111827] border border-slate-800 rounded-xl p-5 shadow-sm">
+        <h3 class="text-white font-semibold mb-4">Crime by Type</h3>
+        <div class="flex items-center h-48">
+            <div class="w-1/2 h-full">
+                <canvas id="crimeTypeChart"></canvas>
+            </div>
+            <div class="w-1/2 pl-4 flex flex-col gap-3 text-sm">
+                <div class="flex justify-between text-slate-300">
+                    <span class="flex items-center gap-2"><div class="w-2 h-2 bg-blue-500 rounded-full"></div> Theft</span>
+                    <span>30%</span>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                    <span class="flex items-center gap-2"><div class="w-2 h-2 bg-red-500 rounded-full"></div> Assault</span>
+                    <span>20%</span>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                    <span class="flex items-center gap-2"><div class="w-2 h-2 bg-yellow-500 rounded-full"></div> Cyber Crime</span>
+                    <span>20%</span>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                    <span class="flex items-center gap-2"><div class="w-2 h-2 bg-green-500 rounded-full"></div> Robbery</span>
+                    <span>15%</span>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                    <span class="flex items-center gap-2"><div class="w-2 h-2 bg-purple-500 rounded-full"></div> Narcotics</span>
+                    <span>10%</span>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                    <span class="flex items-center gap-2"><div class="w-2 h-2 bg-slate-500 rounded-full"></div> Others</span>
+                    <span>5%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Crime Areas (Progress Bars) -->
+    <div class="bg-[#111827] border border-slate-800 rounded-xl p-5 shadow-sm">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-white font-semibold">Top Crime Areas</h3>
+            <a href="#" class="text-xs text-indigo-400 hover:text-indigo-300">View All</a>
+        </div>
+        <div class="flex flex-col gap-4 mt-6">
+            <div class="flex items-center justify-between text-sm text-slate-300">
+                <span class="w-24">Gurugram</span>
+                <div class="flex-1 mx-4 h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-indigo-500 rounded-full" style="width: 85%;"></div>
+                </div>
+                <span>25</span>
+            </div>
+            <div class="flex items-center justify-between text-sm text-slate-300">
+                <span class="w-24">Meerut</span>
+                <div class="flex-1 mx-4 h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-indigo-500 rounded-full" style="width: 65%;"></div>
+                </div>
+                <span>18</span>
+            </div>
+            <div class="flex items-center justify-between text-sm text-slate-300">
+                <span class="w-24">Prayagraj</span>
+                <div class="flex-1 mx-4 h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-indigo-500 rounded-full" style="width: 55%;"></div>
+                </div>
+                <span>15</span>
+            </div>
+            <div class="flex items-center justify-between text-sm text-slate-300">
+                <span class="w-24">Varanasi</span>
+                <div class="flex-1 mx-4 h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-indigo-500 rounded-full" style="width: 45%;"></div>
+                </div>
+                <span>12</span>
+            </div>
+            <div class="flex items-center justify-between text-sm text-slate-300">
+                <span class="w-24">Agra</span>
+                <div class="flex-1 mx-4 h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-indigo-500 rounded-full" style="width: 35%;"></div>
+                </div>
+                <span>10</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Crime Trend Line Chart
+        const trendCtx = document.getElementById('crimeTrendChart');
+        if (trendCtx) {
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May'],
+                    datasets: [{
+                        label: 'Crimes',
+                        data: [18, 32, 23, 40, 31, 38],
+                        borderColor: '#8b5cf6', // Violet
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#8b5cf6',
+                        pointBorderColor: '#111827',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        fill: false,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 50,
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#94a3b8', font: { size: 10 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Crime Type Doughnut Chart
+        const typeCtx = document.getElementById('crimeTypeChart');
+        if (typeCtx) {
+            new Chart(typeCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Theft', 'Assault', 'Cyber Crime', 'Robbery', 'Narcotics', 'Others'],
+                    datasets: [{
+                        data: [30, 20, 20, 15, 10, 5],
+                        backgroundColor: [
+                            '#3b82f6', // Blue
+                            '#ef4444', // Red
+                            '#eab308', // Yellow
+                            '#22c55e', // Green
+                            '#a855f7', // Purple
+                            '#64748b'  // Slate
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleColor: '#fff',
+                            bodyColor: '#cbd5e1',
+                            borderColor: '#334155',
+                            borderWidth: 1
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>

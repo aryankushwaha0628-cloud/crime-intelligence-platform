@@ -8,6 +8,8 @@
 
     <div class="card-body">
 
+        <h3 class="text-xl font-semibold text-white mb-4">Suspect Details</h3>
+
         <p>
             <strong>Suspect ID:</strong>
             {{ suspect.suspect_id }}
@@ -63,7 +65,7 @@
 
                 <tr>
                     <td>
-                        <a href="{% url 'crime_detail' crime.id %}">
+                        <a href="{% url 'crime_detail' crime_id=crime.crime_id %}">
                             {{ crime.crime_id }}
                         </a>
                     </td>

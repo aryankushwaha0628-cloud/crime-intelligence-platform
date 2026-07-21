@@ -2,21 +2,42 @@
 
 {% block content %}
 
-<h2>Edit Crime Record</h2>
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h2 class="text-3xl font-semibold">Edit Crime Record</h2>
+        <p class="text-slate-400 mt-1">Update the crime details and save your changes.</p>
+    </div>
+    <a href="{% url 'crime_detail' crime_id=crime.crime_id %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm text-slate-200 hover:border-indigo-500 hover:text-white transition">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Crime Details
+    </a>
+</div>
 
-<form method="POST">
+<form method="POST" class="space-y-6">
 
     {% csrf_token %}
 
-    {{ form.as_p }}
+    <div class="grid gap-6 lg:grid-cols-2">
+        {% for field in form %}
+        <div class="space-y-2">
+            <label class="block text-sm font-medium text-slate-200" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-rose-400">*</span>{% endif %}</label>
+            {{ field }}
+            {% if field.help_text %}
+            <p class="text-xs text-slate-500">{{ field.help_text }}</p>
+            {% endif %}
+            {% if field.errors %}
+            <p class="text-sm text-rose-300">{{ field.errors|striptags }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
 
-    <button
-        type="submit"
-        class="btn btn-warning">
-
-        Update Crime
-
-    </button>
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-amber-500 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-amber-400">
+            Update Crime
+        </button>
+        <p class="text-sm text-slate-500">Changes will be reflected immediately after saving.</p>
+    </div>
 
 </form>
 

@@ -1,0 +1,120 @@
+<header
+    class="h-20 bg-[#050B14] border-b border-slate-800/50
+           flex items-center justify-between
+           px-8">
+
+    <!-- ========================= -->
+    <!-- Left -->
+    <!-- ========================= -->
+
+    <div class="flex items-center gap-5">
+
+        <!-- Mobile Menu -->
+
+        <button
+            id="menu-btn"
+            class="lg:hidden text-2xl text-slate-300">
+
+            <i class="fa-solid fa-bars"></i>
+
+        </button>
+
+        <!-- Search -->
+
+        <form action="{% url 'crime_list' %}" method="GET" class="relative hidden md:block">
+
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-4 text-slate-400"></i>
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search crimes, suspects, officers..."
+                class="w-96 bg-slate-800 border border-slate-700 rounded-xl pl-11 pr-4 py-3 outline-none focus:border-indigo-500 transition">
+        </form>
+
+    </div>
+
+    <!-- ========================= -->
+    <!-- Right -->
+    <!-- ========================= -->
+
+    <div class="flex items-center gap-6">
+
+        <!-- Current Date -->
+
+        <div
+            class="hidden lg:flex
+                   items-center
+                   gap-2
+                   text-slate-400">
+
+            <i class="fa-regular fa-calendar"></i>
+
+            <span id="currentDate"></span>
+
+        </div>
+
+        <!-- Notification -->
+
+        <button
+            class="icon-button">
+
+            <i class="fa-regular fa-bell"></i>
+
+            <span class="notification-dot"></span>
+
+        </button>
+
+        <!-- Messages -->
+
+        <button
+            class="icon-button">
+
+            <i class="fa-regular fa-envelope"></i>
+
+        </button>
+
+        <!-- Dark Mode -->
+
+        <button
+
+            id="theme-toggle"
+
+            class="icon-button">
+
+            <i class="fa-solid fa-moon"></i>
+
+        </button>
+
+        <!-- Profile -->
+
+        <div
+            class="flex items-center gap-3">
+
+            <div>
+
+                <p class="font-semibold">
+
+                    Administrator
+
+                </p>
+
+                <small class="text-slate-400">
+
+                    Crime Intelligence Unit
+
+                </small>
+
+            </div>
+
+            <img
+
+                src="https://ui-avatars.com/api/?name=Admin"
+
+                class="w-12 h-12 rounded-full">
+
+        </div>
+
+    </div>
+
+</header>

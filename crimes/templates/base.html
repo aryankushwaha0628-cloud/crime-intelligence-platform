@@ -1,108 +1,169 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Crime Intelligence Platform</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>
+        {% block title %}
+        Crime Intelligence Platform
+        {% endblock %}
+    </title>
+
+    <!-- Google Font -->
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Tailwind -->
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+
+        tailwind.config = {
+
+            darkMode: 'class',
+
+            theme: {
+
+                extend: {
+
+                    colors: {
+
+                        primary: "#4F46E5",
+
+                        secondary: "#7C3AED",
+
+                        dark: "#020617",
+
+                        card: "#0F172A",
+
+                        border: "#1E293B"
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    </script>
+
+    <!-- Font Awesome -->
+
+    <link rel="stylesheet"
+
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <!-- Chart JS -->
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<style>
+    <!-- Custom CSS -->
 
-body {
-    position: relative;
-}
+    <link rel="stylesheet"
 
-body::before {
+          href="{% static 'css/dashboard.css' %}">
 
-    content: "";
+    <link rel="stylesheet"
 
-    position: fixed;
+          href="{% static 'css/sidebar.css' %}">
 
-    top: 0;
-    left: 0;
+    <link rel="stylesheet"
 
-    width: 100%;
-    height: 100%;
+          href="{% static 'css/navbar.css' %}">
 
-    background-image: url("{% static 'images/karnataka_police_logo.png' %}");
+    <link rel="stylesheet"
 
-    background-repeat: no-repeat;
+          href="{% static 'css/cards.css' %}">
 
-    background-position: center;
+    <link rel="stylesheet"
 
-    background-size: 550px;
+          href="{% static 'css/table.css' %}">
 
-    opacity: 0.3;
+    <link rel="stylesheet"
 
-    z-index: 0;
+          href="{% static 'css/responsive.css' %}">
 
-    pointer-events: none;
-}
+    {% block extra_css %}
 
-.container,
-.navbar {
-    position: relative;
-    z-index: 1;
-}
-
-
-</style>
+    {% endblock %}
 
 </head>
 
+<body class="bg-dark text-white font-[Inter] overflow-hidden">
 
-<body class="bg-light">
+<div class="flex h-screen">
 
-<nav class="navbar navbar-dark bg-dark shadow">
+    <!-- Sidebar -->
 
-    <div class="container-fluid">
+    {% include 'sidebar.html' %}
 
-        <span class="navbar-brand mb-0 h1">
-            🚔 Crime Intelligence Platform
-        </span>
+    <!-- Main -->
 
-        <div>
+    <div class="flex-1 flex flex-col overflow-hidden">
 
-            <a href="/admin/" class="btn btn-outline-light me-2">
-    Admin
-</a>
+        <!-- Navbar -->
 
-<a href="/add-crime/" class="btn btn-warning">
-    + Add Crime
-</a>
+        {% include 'navbar.html' %}
 
-        </div>
+        <!-- Page -->
+
+        <main
+            class="flex-1 overflow-y-auto
+                   bg-[#050B14]
+                   p-6">
+
+            {% if messages %}
+            <div class="mb-6">
+                {% for message in messages %}
+                <div class="mb-3 rounded-xl border px-4 py-3 text-sm {% if message.tags == 'success' %}border-emerald-500/20 bg-emerald-500/10 text-emerald-200{% elif message.tags == 'error' or message.tags == 'danger' %}border-rose-500/20 bg-rose-500/10 text-rose-200{% else %}border-slate-700/50 bg-slate-800/80 text-slate-100{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}
+
+            {% endblock %}
+
+        </main>
+
+        <!-- Footer -->
+
+        {% include 'footer.html' %}
 
     </div>
 
-</nav>
-
-<div class="container mt-3">
-
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-success">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endif %}
-
 </div>
 
-<div id="content-wrapper" style="width: 100%; padding: 0;">
+<script src="{% static 'js/dashboard.js' %}"></script>
 
-    {% block content %}
-    {% endblock %}
+<script src="{% static 'js/charts.js' %}"></script>
 
-</div>
-{% block scripts %}
+<script src="{% static 'js/sidebar.js' %}"></script>
+
+<script src="{% static 'js/navbar.js' %}"></script>
+
+{% block extra_js %}
+
 {% endblock %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 </body>
+
 </html>

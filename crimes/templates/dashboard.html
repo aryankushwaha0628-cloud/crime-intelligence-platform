@@ -1,382 +1,51 @@
-{% extends 'dashboard_base.html' %}
+{% extends "base.html" %}
 
-{% block dashboard_content %}
+{% block title %}
+Dashboard
+{% endblock %}
 
-<h2 class="mb-4">Crime Intelligence Dashboard</h2>
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <div>
+        <h1 class="text-2xl font-bold text-white mb-1">Dashboard</h1>
+        <p class="text-sm text-slate-400">Real-time overview of crime statistics and intelligence</p>
+    </div>
+    <div class="flex items-center gap-3">
+        <button class="bg-[#111827] border border-slate-700 text-slate-300 px-4 py-2 rounded-lg text-sm flex items-center gap-2">
+            <i class="fa-regular fa-calendar"></i>
+            {% now "M d, Y" %}
+            <i class="fa-solid fa-chevron-down text-xs ml-2"></i>
+        </button>
+    </div>
+</div>
 
-<div class="row">
+<div class="space-y-6">
 
-    <div class="col-md-3">
-        <div class="card text-bg-primary mb-3">
-            <div class="card-body">
-                <h5>Total Crimes</h5>
-                <h2>{{ total_crimes }}</h2>
-            </div>
+    {% include "kpi_cards.html" %}
+
+    {% include "chart_section.html" %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5">
+            {% include "recent_crimes.html" %}
+        </div>
+        <div class="lg:col-span-4">
+            {% include "alerts.html" %}
+        </div>
+        <div class="lg:col-span-3">
+            {% include "monthly_stats.html" %}
         </div>
     </div>
 
-    <div class="col-md-3">
-        <div class="card text-bg-danger mb-3">
-            <div class="card-body">
-                <h5>Active Cases</h5>
-                <h2>{{ active_cases }}</h2>
-            </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-8">
+        <div>
+            {% include "reports.html" %}
         </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="card text-bg-warning mb-3">
-            <div class="card-body">
-                <h5>Pending Cases</h5>
-                <h2>{{ pending_cases }}</h2>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="card text-bg-success mb-3">
-            <div class="card-body">
-                <h5>Crime Areas</h5>
-                <h2>{{ crime_areas }}</h2>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="card text-bg-info mb-3">
-            <div class="card-body">
-                <h5>Total Officers</h5>
-                <h2>{{ total_officers }}</h2>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="card text-bg-secondary mb-3">
-            <div class="card-body">
-                <h5>Total Suspects</h5>
-                <h2>{{ total_suspects }}</h2>
-            </div>
+        <div>
+            {% include "prediction_card.html" %}
         </div>
     </div>
 
 </div>
-
-<div class="card mt-4">
-
-    <div class="card-header">
-        Recent Crime Records
-    </div>
-
-    <div class="card-body">
-
-        <table class="table table-bordered">
-
-            <thead>
-                <tr>
-                    <th>Crime ID</th>
-                    <th>Title</th>
-                    <th>Type</th>
-                    <th>Area</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                {% for crime in crimes %}
-
-                <tr>
-                    <td>{{ crime.crime_id }}</td>
-                    <td>{{ crime.title }}</td>
-                    <td>{{ crime.crime_type }}</td>
-                    <td>{{ crime.area }}</td>
-                    <td>{{ crime.status }}</td>
-                </tr>
-
-                {% empty %}
-
-                <tr>
-                    <td colspan="5" class="text-center">
-                        No Crime Records Yet
-                    </td>
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-</div>
-
-<div class="card mt-4">
-
-    <div class="card-header">
-        Crime Type Distribution
-    </div>
-
-    <div class="card-body">
-
-        <div style="height:300px;">
-            <canvas id="crimeChart"></canvas>
-        </div>
-
-    </div>
-
-</div>
-
-<div class="card mt-4">
-
-    <div class="card-header">
-        Crime Hotspots
-    </div>
-
-    <div class="card-body">
-
-        <table class="table table-bordered">
-
-            <thead>
-    <tr>
-        <th>Area</th>
-        <th>Total Crimes</th>
-        <th>Risk Level</th>
-        <th>Crime Density</th>
-    </tr>
-</thead>
-
-
-            <tbody>
-
-                {% for area in top_areas %}
-
-                <tr>
-    <td>{{ area.area }}</td>
-    <td>{{ area.total }}</td>
-
-    <td>
-        {% if area.risk == "High" %}
-            <span class="badge bg-danger">High</span>
-
-        {% elif area.risk == "Medium" %}
-            <span class="badge bg-warning text-dark">Medium</span>
-
-        {% else %}
-            <span class="badge bg-success">Low</span>
-        {% endif %}
-    </td>
-
-    <td>{{ area.density }}</td>
-
-</tr>
-
-
-                {% empty %}
-
-                <tr>
-                    <td colspan="4" class="text-center">
-                        No Data Available
-                    </td>
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-</div>
-
-
-<div class="card mt-4">
-
-    <div class="card-header">
-        Crime Status Distribution
-    </div>
-
-    <div class="card-body text-center">
-
-        <div style="width:400px; margin:auto;">
-            <canvas id="statusChart"></canvas>
-        </div>
-
-    </div>
-
-</div>
-
-<div class="card mt-4">
-
-    <div class="card-header bg-danger text-white">
-        Recent High Severity Crimes
-    </div>
-
-    <div class="card-body">
-
-        <table class="table table-bordered">
-
-            <thead>
-                <tr>
-                    <th>Crime ID</th>
-                    <th>Title</th>
-                    <th>Severity</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                {% for crime in high_severity_crimes %}
-
-                <tr>
-                    <td>{{ crime.crime_id }}</td>
-                    <td>{{ crime.title }}</td>
-
-                    <td>
-                        {% if crime.severity == "Critical" %}
-                            <span class="badge bg-danger">
-                                Critical
-                            </span>
-                        {% else %}
-                            <span class="badge bg-warning text-dark">
-                                {{ crime.severity }}
-                            </span>
-                        {% endif %}
-                    </td>
-
-                    <td>{{ crime.status }}</td>
-                </tr>
-
-                {% empty %}
-
-                <tr>
-                    <td colspan="4" class="text-center">
-                        No High Severity Crimes Found
-                    </td>
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-</div>
-
-<div class="card mt-4">
-
-    <div class="card-header">
-        Officer Performance
-    </div>
-
-    <div class="card-body">
-
-        <table class="table table-bordered">
-
-            <thead>
-                <tr>
-                    <th>Officer Name</th>
-                    <th>Rank</th>
-                    <th>Total Cases Assigned</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                {% for officer in officer_data %}
-
-                <tr>
-                    <td>{{ officer.name }}</td>
-                    <td>{{ officer.rank }}</td>
-                    <td>{{ officer.total_cases }}</td>
-                </tr>
-
-                {% empty %}
-
-                <tr>
-                    <td colspan="3" class="text-center">
-                        No Officers Found
-                    </td>
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-</div>
-
-<script>
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    const chartLabels = [
-        {% for item in crime_type_data %}
-            "{{ item.crime_type }}",
-        {% endfor %}
-    ];
-
-    const chartData = [
-        {% for item in crime_type_data %}
-            {{ item.total }},
-        {% endfor %}
-    ];
-
-    const crimeCtx = document.getElementById("crimeChart");
-
-    if (crimeCtx && typeof Chart !== "undefined") {
-
-        new Chart(crimeCtx, {
-            type: "bar",
-            data: {
-                labels: chartLabels,
-                datasets: [{
-                    label: "Number of Crimes",
-                    data: chartData
-                }]
-            }
-        });
-
-    }
-
-    const statusLabels = [
-        {% for item in status_data %}
-            "{{ item.status }}",
-        {% endfor %}
-    ];
-
-    const statusValues = [
-        {% for item in status_data %}
-            {{ item.total }},
-        {% endfor %}
-    ];
-
-    const statusCtx = document.getElementById("statusChart");
-
-    if (statusCtx && typeof Chart !== "undefined") {
-
-        new Chart(statusCtx, {
-            type: "pie",
-            data: {
-                labels: statusLabels,
-                datasets: [{
-                    data: statusValues
-                }]
-            }
-        });
-
-    }
-
-});
-
-</script>
 
 {% endblock %}

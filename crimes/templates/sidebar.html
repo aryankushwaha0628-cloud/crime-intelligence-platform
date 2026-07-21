@@ -1,78 +1,169 @@
-<div class="card shadow sticky-top">
+{% load static %}
 
-    <div class="card-header bg-dark text-white text-center">
-        Crime Intelligence Platform
-    </div>
+<aside
+    id="sidebar"
+    class="w-72 bg-[#050B14] border-r border-slate-800/50
+           flex flex-col h-screen
+           transition-all duration-300">
 
-    <div class="list-group list-group-flush">
+    <!-- ========================= -->
+    <!-- Logo -->
+    <!-- ========================= -->
 
-        <a href="/"
-           class="list-group-item list-group-item-action {% if request.path == '/' %}active{% endif %}">
-            📊 Dashboard
-        </a>
+    <div class="h-20 flex items-center px-6 border-b border-slate-800">
 
-        <a href="/crimes/"
-           class="list-group-item list-group-item-action {% if request.path == '/crimes/' %}active{% endif %}">
-            📁 Crime Records
-        </a>
+        <div
+            class="w-12 h-12 rounded-xl
+                   bg-gradient-to-r
+                   from-indigo-600
+                   to-violet-600
 
-        <a href="/officers/"
-           class="list-group-item list-group-item-action {% if request.path == '/officers/' %}active{% endif %}">
-            👮 Officers
-        </a>
+                   flex items-center
+                   justify-center">
 
-        <a href="/suspects/"
-           class="list-group-item list-group-item-action {% if request.path == '/suspects/' %}active{% endif %}">
-            🕵️ Suspects
-        </a>
-        <a href="/ai-chat/"
-   class="list-group-item list-group-item-action
-   {% if request.path == '/ai-chat/' %}active{% endif %}">
-    🤖 AI Assistant
-</a>
+            <i class="fa-solid fa-shield-halved text-white text-xl"></i>
 
-        <a href="/crime-map/"
-           class="list-group-item list-group-item-action {% if request.path == '/crime-map/' %}active{% endif %}">
-            🗺 Crime Map
-        </a>
-
-        <div class="list-group-item bg-primary text-white text-center fw-bold">
-            🧠 Intelligence Module
         </div>
 
-        <a href="{% url 'alerts' %}"
-           class="list-group-item list-group-item-action {% if request.path == '/alerts/' %}active{% endif %}">
-            🚨 High Severity Alerts
-        </a>
+        <div class="ml-4">
 
-        <a href="{% url 'crime_trends' %}"
-           class="list-group-item list-group-item-action {% if request.path == '/crime-trends/' %}active{% endif %}">
-            📈 Crime Trends
-        </a>
+            <h2 class="font-bold text-xl">
 
-        <a href="{% url 'monthly_stats' %}"
-           class="list-group-item list-group-item-action {% if request.path == '/monthly-stats/' %}active{% endif %}">
-            📅 Monthly Statistics
-        </a>
+                Crime AI
 
-        <a href="{% url 'risk_analysis' %}"
-           class="list-group-item list-group-item-action {% if request.path == '/risk-analysis/' %}active{% endif %}">
-            ⚠ Risk Analysis
-        </a>
+            </h2>
 
+            <p class="text-slate-400 text-sm">
 
-        <a href="{% url 'intelligence_reports' %}"
-           class="list-group-item list-group-item-action {% if request.path == '/intelligence-reports/' %}active{% endif %}">
-            📄 Intelligence Reports
-        </a>
+                Intelligence Platform
 
-    
+            </p>
 
-        <a href="{% url 'predictions' %}"
-           class="list-group-item list-group-item-action {% if request.path == '/predictions/' %}active{% endif %}">
-            🔮 Predictions
-        </a>
+        </div>
 
     </div>
 
-</div>
+    <!-- ========================= -->
+    <!-- Navigation -->
+    <!-- ========================= -->
+
+    <nav class="flex-1 overflow-y-auto px-4 py-6">
+
+        <p class="text-slate-500 uppercase text-xs mb-4 tracking-wider">
+
+            Main Menu
+
+        </p>
+
+        <!-- Dashboard -->
+
+        <a href="{% url 'dashboard' %}"
+
+           class="sidebar-link
+           {% if request.resolver_match.url_name == 'dashboard' %}
+           active
+           {% endif %}">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            <span>Dashboard</span>
+
+        </a>
+
+        <!-- Crime Records -->
+
+        <a href="{% url 'crime_list' %}"
+
+           class="sidebar-link
+           {% if request.resolver_match.url_name == 'crime_list' %}
+           active
+           {% endif %}">
+
+            <i class="fa-solid fa-folder-open"></i>
+
+            <span>Crime Records</span>
+
+        </a>
+
+        <!-- Officers -->
+
+        <a href="{% url 'officer_list' %}"
+
+           class="sidebar-link
+           {% if request.resolver_match.url_name == 'officer_list' %}
+           active
+           {% endif %}">
+
+            <i class="fa-solid fa-user-shield"></i>
+
+            <span>Officers</span>
+
+        </a>
+
+        <!-- Suspects -->
+
+        <a href="{% url 'suspect_list' %}"
+
+           class="sidebar-link
+           {% if request.resolver_match.url_name == 'suspect_list' %}
+           active
+           {% endif %}">
+
+            <i class="fa-solid fa-user-secret"></i>
+
+            <span>Suspects</span>
+
+        </a>
+
+        <!-- Crime Map -->
+
+        <a href="{% url 'crime_map' %}"
+
+           class="sidebar-link
+           {% if request.resolver_match.url_name == 'crime_map' %}
+           active
+           {% endif %}">
+
+            <i class="fa-solid fa-map-location-dot"></i>
+
+            <span>Crime Map</span>
+
+        </a>
+
+        <!-- Reports -->
+
+        <a href="{% url 'intelligence_reports' %}"
+
+           class="sidebar-link
+           {% if request.resolver_match.url_name == 'intelligence_reports' %}
+           active
+           {% endif %}">
+
+            <i class="fa-solid fa-file-lines"></i>
+
+            <span>Reports</span>
+
+        </a>
+
+
+
+
+
+        <!-- AI Assistant -->
+
+        <a href="{% url 'ai_chat' %}"
+
+           class="sidebar-link
+           {% if request.resolver_match.url_name == 'ai_chat' %}
+           active
+           {% endif %}">
+
+            <i class="fa-solid fa-robot"></i>
+
+            <span>AI Assistant</span>
+
+        </a>
+
+    </nav>
+
+</aside>

@@ -1,110 +1,73 @@
-{% extends 'intelligence_base.html' %}
-
-{% block intelligence_content %}
-
-<h2 class="mb-4">High Severity Alerts</h2>
-
-<div class="alert alert-danger">
-
-    <strong>Alert:</strong>
-
-    High and Critical severity crimes require immediate attention.
-
-</div>
-
-<div class="card">
-
-    <div class="card-header bg-danger text-white">
-
-        Active Alerts
-
+<div class="bg-[#111827] border border-slate-800 rounded-xl p-5 shadow-sm h-full flex flex-col">
+    <div class="flex justify-between items-center mb-6">
+        <h3 class="text-white font-semibold">High Severity Alerts</h3>
+        <a href="{% url 'alerts' %}" class="text-xs text-indigo-400 hover:text-indigo-300">View All</a>
     </div>
-
-    <div class="card-body">
-
-        <table class="table table-bordered table-hover">
-
-            <thead>
-
-                <tr>
-                    <th>Crime ID</th>
-                    <th>Title</th>
-                    <th>Area</th>
-                    <th>Status</th>
-                    <th>Severity</th>
-                    <th>Officer</th>
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                {% for crime in alert_crimes %}
-
-                <tr>
-
-                    <td>
-                        <a href="{% url 'crime_detail' crime.id %}">
-                            {{ crime.crime_id }}
-                        </a>
-                    </td>
-
-                    <td>{{ crime.title }}</td>
-
-                    <td>{{ crime.area }}</td>
-
-                    <td>{{ crime.status }}</td>
-
-                    <td>
-
-                        {% if crime.severity == "Critical" %}
-                            <span class="badge bg-danger">
-                                {{ crime.severity }}
-                            </span>
-
-                        {% elif crime.severity == "High" %}
-                            <span class="badge bg-warning text-dark">
-                                {{ crime.severity }}
-                            </span>
-
-                        {% else %}
-                            {{ crime.severity }}
-                        {% endif %}
-
-                    </td>
-
-                    <td>
-
-                        {% if crime.assigned_officer %}
-                            {{ crime.assigned_officer.name }}
-                        {% else %}
-                            Not Assigned
-                        {% endif %}
-
-                    </td>
-
-                </tr>
-
-                {% empty %}
-
-                <tr>
-
-                    <td colspan="6" class="text-center">
-
-                        No High Severity Alerts Found
-
-                    </td>
-
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
+    
+    <div class="flex flex-col gap-4 flex-1">
+        <!-- Alert 1 -->
+        <div class="flex items-start justify-between">
+            <div class="flex items-start gap-3">
+                <div class="mt-0.5 text-red-500">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <h4 class="text-sm font-medium text-slate-200">Cyber Fraud Spike</h4>
+                    <p class="text-xs text-slate-400 flex items-center gap-1 mt-1">
+                        <i class="fa-solid fa-location-dot text-[10px]"></i> Gurugram 
+                        <span class="mx-1">•</span> 
+                        <i class="fa-regular fa-clock text-[10px]"></i> 2 mins ago
+                    </p>
+                </div>
+            </div>
+            <span class="px-2 py-1 text-[10px] font-medium text-red-400 bg-red-500/10 border border-red-500/20 rounded">Critical</span>
+        </div>
+        
+        <div class="w-full h-px bg-slate-800/50"></div>
+        
+        <!-- Alert 2 -->
+        <div class="flex items-start justify-between">
+            <div class="flex items-start gap-3">
+                <div class="mt-0.5 text-orange-500">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <h4 class="text-sm font-medium text-slate-200">Armed Robbery</h4>
+                    <p class="text-xs text-slate-400 flex items-center gap-1 mt-1">
+                        <i class="fa-solid fa-location-dot text-[10px]"></i> Meerut 
+                        <span class="mx-1">•</span> 
+                        <i class="fa-regular fa-clock text-[10px]"></i> 15 mins ago
+                    </p>
+                </div>
+            </div>
+            <span class="px-2 py-1 text-[10px] font-medium text-orange-400 bg-orange-500/10 border border-orange-500/20 rounded">High</span>
+        </div>
+        
+        <div class="w-full h-px bg-slate-800/50"></div>
+        
+        <!-- Alert 3 -->
+        <div class="flex items-start justify-between">
+            <div class="flex items-start gap-3">
+                <div class="mt-0.5 text-orange-500">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <h4 class="text-sm font-medium text-slate-200">Drug Trafficking Activity</h4>
+                    <p class="text-xs text-slate-400 flex items-center gap-1 mt-1">
+                        <i class="fa-solid fa-location-dot text-[10px]"></i> Prayagraj 
+                        <span class="mx-1">•</span> 
+                        <i class="fa-regular fa-clock text-[10px]"></i> 45 mins ago
+                    </p>
+                </div>
+            </div>
+            <span class="px-2 py-1 text-[10px] font-medium text-orange-400 bg-orange-500/10 border border-orange-500/20 rounded">High</span>
+        </div>
     </div>
-
+    
+    <div class="mt-4 pt-4 border-t border-slate-800">
+        <a href="{% url 'alerts' %}" class="flex justify-between items-center text-sm text-indigo-400 hover:text-indigo-300">
+            5 more alerts
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+        </a>
+    </div>
 </div>
-
-{% endblock %}

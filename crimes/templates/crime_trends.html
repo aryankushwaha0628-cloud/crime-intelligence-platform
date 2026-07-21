@@ -1,114 +1,124 @@
-{% extends 'intelligence_base.html' %}
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mt-8">
 
-{% block intelligence_content %}
+    <!-- ========================= -->
+    <!-- Crime Trend -->
+    <!-- ========================= -->
 
-<h2 class="mb-4">Crime Trends</h2>
+    <div class="chart-card xl:col-span-2">
 
-<div class="card">
+        <div class="card-header">
+            <h2>Crime Trend Analysis</h2>
 
-    <div class="card-header bg-primary text-white">
+            <button class="card-btn">
+                Monthly
+            </button>
+        </div>
 
-        Crime Type Trends
+        <canvas id="crimeTrendChart" height="120"></canvas>
 
     </div>
 
-    <div class="card-body">
+    <!-- ========================= -->
+    <!-- Crime Type -->
+    <!-- ========================= -->
 
-        <table class="table table-bordered">
+    <div class="chart-card">
 
-            <thead>
+        <div class="card-header">
+            <h2>Crime Categories</h2>
+        </div>
 
-                <tr>
-                    <th>Crime Type</th>
-                    <th>Total Cases</th>
-                </tr>
+        <canvas id="crimeTypeChart"></canvas>
 
-            </thead>
+    </div>
 
-            <tbody>
+</div>
 
-                {% for item in trend_data %}
+<!-- ========================= -->
+<!-- Second Row -->
+<!-- ========================= -->
 
-                <tr>
-                    <td>{{ item.crime_type }}</td>
-                    <td>{{ item.total }}</td>
-                </tr>
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mt-6">
+
+    <!-- Case Status -->
+
+    <div class="chart-card">
+
+        <div class="card-header">
+
+            <h2>Case Status</h2>
+
+        </div>
+
+        <canvas id="statusChart"></canvas>
+
+    </div>
+
+    <!-- Top Hotspots -->
+
+    <div class="chart-card">
+
+        <div class="card-header">
+
+            <h2>Top Crime Areas</h2>
+
+        </div>
+
+        <div class="overflow-x-auto">
+
+            <table class="min-w-full">
+
+                <thead>
+
+                    <tr class="table-head">
+
+                        <th>Area</th>
+
+                        <th>Total Cases</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for area in top_areas %}
+
+                    <tr class="table-row">
+
+                        <td>{{ area.area }}</td>
+
+                        <td>{{ area.total }}</td>
+
+                    </tr>
 
                 {% empty %}
 
-                <tr>
-                    <td colspan="2" class="text-center">
-                        No Data Available
-                    </td>
-                </tr>
+                    <tr>
+
+                        <td colspan="2" class="text-center py-6 text-slate-400">
+
+                            No hotspot data available.
+
+                        </td>
+
+                    </tr>
 
                 {% endfor %}
 
-            </tbody>
+                </tbody>
 
-        </table>
+            </table>
 
-    </div>
-
-</div>
-
-<div class="card mt-4">
-
-    <div class="card-header bg-success text-white">
-
-        Crime Trend Chart
-
-    </div>
-
-    <div class="card-body">
-
-        <canvas id="trendChart"></canvas>
+        </div>
 
     </div>
 
 </div>
 
-<script>
+<!-- ========================= -->
+<!-- Django JSON -->
+<!-- ========================= -->
 
-const trendLabels = [
-
-{% for item in trend_data %}
-    "{{ item.crime_type }}",
-{% endfor %}
-
-];
-
-const trendValues = [
-
-{% for item in trend_data %}
-    {{ item.total }},
-{% endfor %}
-
-];
-
-const trendCtx = document.getElementById("trendChart");
-
-if (trendCtx && typeof Chart !== "undefined") {
-
-    new Chart(trendCtx, {
-
-        type: "bar",
-
-        data: {
-
-            labels: trendLabels,
-
-            datasets: [{
-                label: "Total Crimes",
-                data: trendValues
-            }]
-
-        }
-
-    });
-
-}
-
-</script>
-
-{% endblock %}
+{{ crime_type_data|json_script:"crime-type-data" }}
+{{ status_data|json_script:"status-data" }}

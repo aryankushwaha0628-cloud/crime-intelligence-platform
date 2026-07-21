@@ -1,66 +1,235 @@
-{% extends 'base.html' %}
+<div class="bg-slate-900 border border-slate-800 rounded-2xl mt-8 overflow-hidden">
 
-{% block content %}
+    <!-- ===================== -->
+    <!-- Header -->
+    <!-- ===================== -->
 
-<h2>Crime Details</h2>
+    <div class="flex items-center justify-between px-6 py-5 border-b border-slate-800">
 
-<div class="card mt-4">
+        <div>
 
-    <div class="card-body">
+            <h2 class="text-xl font-semibold text-white">
+                Recent Crime Records
+            </h2>
 
-        <h4>{{ crime.title }}</h4>
+            <p class="text-sm text-slate-400 mt-1">
+                Latest reported crimes in the system
+            </p>
 
-        <hr>
+        </div>
 
-        <p><strong>Crime ID:</strong> {{ crime.crime_id }}</p>
+        <a href="{% url 'crime_list' %}"
+           class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 transition">
 
-        <p><strong>Crime Type:</strong> {{ crime.crime_type }}</p>
+            View All
 
-        <p><strong>Area:</strong> {{ crime.area }}</p>
-
-        <p><strong>Date:</strong> {{ crime.date }}</p>
-
-        <p><strong>Status:</strong> {{ crime.status }}</p>
-        <p>
-
-        <p><strong>Severity:</strong> {{ crime.severity }}</p>
-    <strong>Assigned Officer:</strong>
-    {{ crime.assigned_officer }}
-</p>
-
-<p>
-    <strong>Suspects:</strong>
-</p>
-
-<ul>
-    {% for suspect in crime.suspects.all %}
-        <li>
-            {{ suspect.name }}
-        </li>
-    {% empty %}
-        <li>No suspects assigned.</li>
-    {% endfor %}
-</ul>
-
-
-        <hr>
-
-        <h5>Description</h5>
-
-        <p>{{ crime.description }}</p>
-
-        <a href="{% url 'edit_crime' crime.id %}"
-           class="btn btn-warning">
-           Edit Crime
         </a>
 
-        <a href="{% url 'delete_crime' crime.id %}"
-   class="btn btn-danger">
-   Delete Crime
-</a>
+    </div>
+
+    <!-- ===================== -->
+    <!-- Table -->
+    <!-- ===================== -->
+
+    <div class="overflow-x-auto">
+
+        <table class="w-full">
+
+            <thead class="bg-slate-800">
+
+                <tr>
+
+                    <th class="table-heading">Crime ID</th>
+
+                    <th class="table-heading">Crime Type</th>
+
+                    <th class="table-heading">Location</th>
+
+                    <th class="table-heading">Severity</th>
+
+                    <th class="table-heading">Status</th>
+
+                    <th class="table-heading">Date</th>
+
+                    <th class="table-heading text-center">Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for crime in crimes %}
+
+                <tr class="table-data-row">
+
+                    <!-- Crime ID -->
+
+                    <td class="table-data">
+
+                        #{{ crime.crime_id }}
+
+                    </td>
+
+                    <!-- Crime Type -->
+
+                    <td class="table-data">
+
+                        <div class="flex items-center gap-3">
+
+                            <div class="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center">
+
+                                <i class="fa-solid fa-gavel text-red-400"></i>
+
+                            </div>
+
+                            <div>
+
+                                <p class="font-medium">
+
+                                    {{ crime.crime_type }}
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <!-- Location -->
+
+                    <td class="table-data">
+
+                        {{ crime.area }}
+
+                    </td>
+
+                    <!-- Severity -->
+
+                    <td class="table-data">
+
+                        {% if crime.severity == "High" %}
+
+                        <span class="severity-high">
+
+                            High
+
+                        </span>
+
+                        {% elif crime.severity == "Medium" %}
+
+                        <span class="severity-medium">
+
+                            Medium
+
+                        </span>
+
+                        {% else %}
+
+                        <span class="severity-low">
+
+                            Low
+
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <!-- Status -->
+
+                    <td class="table-data">
+
+                        {% if crime.status == "Active" %}
+
+                        <span class="status-open">
+
+                            Active
+
+                        </span>
+
+                        {% elif crime.status == "Closed" %}
+
+                        <span class="status-closed">
+
+                            Closed
+
+                        </span>
+
+                        {% else %}
+
+                        <span class="status-pending">
+
+                            {{ crime.status }}
+
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <!-- Date -->
+
+                    <td class="table-data">
+
+                        {{ crime.date }}
+
+                    </td>
+
+                    <!-- Actions -->
+
+                    <td class="table-data text-center">
+
+                        <div class="flex justify-center gap-2">
+
+                            <a href="{% url 'crime_detail' crime_id=crime.crime_id %}"
+                               class="action-btn bg-blue-600 hover:bg-blue-700">
+
+                                <i class="fa-solid fa-eye"></i>
+
+                            </a>
+
+                            <a href="{% url 'edit_crime' crime_id=crime.crime_id %}"
+                               class="action-btn bg-green-600 hover:bg-green-700">
+
+                                <i class="fa-solid fa-pen"></i>
+
+                            </a>
+
+                            <a href="{% url 'delete_crime' crime_id=crime.crime_id %}"
+                               class="action-btn bg-red-600 hover:bg-red-700">
+
+                                <i class="fa-solid fa-trash"></i>
+
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="7" class="text-center py-12 text-slate-400">
+
+                        <i class="fa-solid fa-folder-open text-5xl mb-4 block"></i>
+
+                        No crime records found.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
 
     </div>
 
 </div>
-
-{% endblock %}
