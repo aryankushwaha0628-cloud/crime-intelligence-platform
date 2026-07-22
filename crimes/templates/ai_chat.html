@@ -1,231 +1,426 @@
-{% extends "base.html" %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-[#040914] text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Investigation Desk | Karnataka Police C.I.I.M.S.</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome 6 Pro CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts: Inter & OutFit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet GIS Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4 { font-family: 'Outfit', sans-serif; }
+        .leaflet-container { background: #040914; }
+    </style>
+</head>
+<body class="h-full flex flex-col antialiased bg-[#040914] text-slate-100 relative overflow-hidden">
 
-{% block title %}
-AI Assistant
-{% endblock %}
-
-{% block content %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
-
-<div class="mb-6 flex justify-between items-center">
-    <div>
-        <h1 class="text-2xl font-bold text-white mb-1">🤖 Crime Intelligence AI</h1>
-        <p class="text-sm text-slate-400">Ask questions, predict crimes, and analyze hotspots</p>
+    <!-- Official Karnataka Police Coat of Arms Watermark -->
+    <div class="fixed inset-0 pointer-events-none z-0 flex items-center justify-center overflow-hidden opacity-[0.06] select-none">
+        <img src="{% static 'images/karnataka_police_logo.png' %}" alt="Karnataka State Police Watermark" class="w-[36rem] max-w-full object-contain filter drop-shadow-2xl">
     </div>
-</div>
 
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-140px)]">
-
-    <!-- Chat -->
-    <div class="lg:col-span-7 flex flex-col bg-[#111827] border border-slate-800 rounded-xl shadow-sm overflow-hidden h-full">
-        
-        <div class="bg-slate-800/50 border-b border-slate-800 px-5 py-3 flex items-center justify-between">
-            <h3 class="text-white font-semibold flex items-center gap-2">
-                <i class="fa-solid fa-robot text-indigo-400"></i> AI Chat Assistant
-            </h3>
+    <!-- Standalone Top Bar (NO SIDEBAR, NO STANDARD NAVBAR) -->
+    <header class="h-16 bg-[#070F22] border-b border-slate-800/80 flex items-center justify-between px-6 z-20 shadow-md relative">
+        <!-- Left: Official Emblem & AI Desk Title -->
+        <div class="flex items-center gap-3">
+            <img src="{% static 'images/karnataka_police_logo.png' %}" alt="Karnataka Police Emblem" class="w-9 h-9 object-contain filter drop-shadow-md">
+            <div>
+                <h1 class="font-extrabold text-sm md:text-base text-white tracking-tight uppercase leading-none flex items-center gap-2">
+                    KARNATAKA POLICE AI INVESTIGATION DESK
+                    <span class="px-2 py-0.5 text-[9px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded uppercase">AI CORE WORKSTATION</span>
+                </h1>
+                <p class="text-[10px] font-semibold text-slate-400">Natural Language Keyword Query Engine • Voice & Local Language Ready</p>
+            </div>
         </div>
 
-        <div id="chat-box" class="flex-1 overflow-y-auto p-5 space-y-4 bg-[#0a0f18]">
-            
-            <div class="flex items-start gap-3">
-                <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white flex-shrink-0">
-                    <i class="fa-solid fa-robot text-sm"></i>
-                </div>
-                <div class="bg-[#1e293b] text-slate-200 px-4 py-3 rounded-2xl rounded-tl-none text-sm max-w-[85%] border border-slate-700/50 shadow-sm">
-                    <h5 class="font-bold text-white mb-2">Welcome 👋</h5>
-                    <p class="mb-2">Ask me anything about:</p>
-                    <ul class="list-disc list-inside space-y-1 text-slate-300">
-                        <li>Crime Search</li>
-                        <li>Crime Prediction</li>
-                        <li>Crime Analytics</li>
-                        <li>Crime Reports</li>
-                        <li>Hotspots</li>
-                    </ul>
+        <!-- Right: Dashboard Return Link & Reset Chat Button -->
+        <div class="flex items-center gap-3">
+            <button id="clear-chat-btn" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold border border-slate-700 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-rotate-left"></i> Reset Chat
+            </button>
+
+            <!-- PROMINENT RETURN TO EXECUTIVE DASHBOARD BUTTON -->
+            <a href="{% url 'dashboard' %}" class="px-4 py-2 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-extrabold text-xs rounded-xl shadow-lg transition flex items-center gap-2">
+                <i class="fa-solid fa-house text-xs"></i>
+                <span>Executive Dashboard</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Standalone Workspace Area (Only Map, Prompt Chips & Chat) -->
+    <main class="flex-1 p-4 md:p-5 flex flex-col min-h-0 z-10 space-y-4">
+
+        <!-- Suggested Prompt Chips (Closable) -->
+        <div id="prompts-bar" class="bg-slate-900/90 border border-slate-800 p-3 rounded-2xl flex-shrink-0 shadow-md transition-all">
+            <div class="flex items-center justify-between mb-2">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Suggested Natural Language Queries:</p>
+                <div class="flex items-center gap-3">
+                    <span id="voice-indicator" class="hidden items-center gap-1 text-[10px] font-bold text-rose-400 animate-pulse bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/30">
+                        <i class="fa-solid fa-microphone"></i> Listening Audio...
+                    </span>
+                    <button type="button" onclick="document.getElementById('prompts-bar').classList.add('hidden')" class="text-slate-400 hover:text-white transition p-1 text-xs" title="Dismiss Suggested Queries">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
                 </div>
             </div>
+            <div class="flex flex-wrap gap-2">
 
-        </div>
-
-        <div class="p-4 bg-slate-800/30 border-t border-slate-800">
-            <div class="relative flex items-center">
-                <input type="text" id="message" placeholder="Ask AI anything..." 
-                    class="w-full bg-slate-800 border border-slate-700 rounded-full pl-5 pr-14 py-3 text-sm text-slate-200 outline-none focus:border-indigo-500 transition">
-                <button id="send-btn" class="absolute right-2 top-1/2 transform -translate-y-1/2 w-8 h-8 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full flex items-center justify-center transition-colors">
-                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                <button onclick="sendQuickPrompt('Show active cases in Bangalore')" class="chip-btn px-3 py-1 bg-slate-950 hover:bg-amber-500/20 text-slate-200 hover:text-amber-400 border border-slate-700/80 rounded-xl text-xs transition">
+                    📂 Active cases in Bangalore
+                </button>
+                <button onclick="sendQuickPrompt('Wanted repeat offenders and gang members')" class="chip-btn px-3 py-1 bg-slate-950 hover:bg-amber-500/20 text-slate-200 hover:text-amber-400 border border-slate-700/80 rounded-xl text-xs transition">
+                    🚨 Wanted repeat offenders
+                </button>
+                <button onclick="sendQuickPrompt('Details of suspect Mani @ Sharp Mani')" class="chip-btn px-3 py-1 bg-slate-950 hover:bg-amber-500/20 text-slate-200 hover:text-amber-400 border border-slate-700/80 rounded-xl text-xs transition">
+                    👤 Details of suspect Mani
+                </button>
+                <button onclick="sendQuickPrompt('Koramangala station crime records')" class="chip-btn px-3 py-1 bg-slate-950 hover:bg-amber-500/20 text-slate-200 hover:text-amber-400 border border-slate-700/80 rounded-xl text-xs transition">
+                    🏢 Koramangala crimes
+                </button>
+                <button onclick="sendQuickPrompt('Cases assigned to Inspector Ramesh Patil')" class="chip-btn px-3 py-1 bg-slate-950 hover:bg-amber-500/20 text-slate-200 hover:text-amber-400 border border-slate-700/80 rounded-xl text-xs transition">
+                    🚔 Inspector Ramesh Patil cases
+                </button>
+                <button onclick="sendQuickPrompt('List CCTV and fingerprint evidence')" class="chip-btn px-3 py-1 bg-slate-950 hover:bg-amber-500/20 text-slate-200 hover:text-amber-400 border border-slate-700/80 rounded-xl text-xs transition">
+                    📦 Forensic evidence
                 </button>
             </div>
         </div>
 
-    </div>
+        <!-- Split Grid: Left Chatbot + Right GIS Crime Map -->
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-0">
 
-    <!-- Map -->
-    <div class="lg:col-span-5 flex flex-col bg-[#111827] border border-slate-800 rounded-xl shadow-sm overflow-hidden h-full">
-        <div class="bg-slate-800/50 border-b border-slate-800 px-5 py-3 flex items-center justify-between">
-            <h3 class="text-white font-semibold flex items-center gap-2">
-                <i class="fa-solid fa-map-location-dot text-green-400"></i> Live Crime Map
-            </h3>
-        </div>
-        
-        <div class="flex-1 w-full bg-slate-900 relative">
-            <div id="map" class="absolute inset-0 z-0"></div>
-        </div>
-    </div>
-
-</div>
-
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize map
-    const map = L.map('map').setView([20.5937, 78.9629], 5);
-    
-    // Dark theme map tiles for better integration
-    L.tileLayer(
-        'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-        {
-            attribution: '© OpenStreetMap contributors © CARTO',
-            subdomains: 'abcd',
-            maxZoom: 20
-        }
-    ).addTo(map);
-
-    // Chat logic
-    const chatBox = document.getElementById("chat-box");
-    const input = document.getElementById("message");
-    const button = document.getElementById("send-btn");
-    
-    let isProcessing = false;
-    
-    button.addEventListener("click", sendMessage);
-    
-    input.addEventListener("keydown", function(e) {
-        if (e.key === "Enter") {
-            e.preventDefault();
-            sendMessage();
-        }
-    });
-
-    async function sendMessage() {
-        if (isProcessing) return;
-        
-        const msg = input.value.trim();
-        if (msg === "") return;
-        
-        isProcessing = true;
-        button.disabled = true;
-        input.disabled = true;
-        
-        // Append user message
-        chatBox.innerHTML += `
-            <div class="flex items-start justify-end gap-3 mb-4">
-                <div class="bg-indigo-600 text-white px-4 py-3 rounded-2xl rounded-tr-none text-sm max-w-[85%] shadow-sm">
-                    ${msg}
+            <!-- Chatbot Workspace Column -->
+            <div class="lg:col-span-7 flex flex-col bg-slate-900/90 border border-slate-800 rounded-2xl shadow-xl overflow-hidden h-full">
+                
+                <div class="bg-[#070F22] border-b border-slate-800/80 px-4 py-3 flex items-center justify-between">
+                    <h3 class="text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-comments text-amber-400"></i> AI Investigation Desk Session
+                    </h3>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 </div>
-                <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-slate-300 flex-shrink-0 text-xs">
-                    You
+
+                <!-- Scrollable Message Log -->
+                <div id="chat-box" class="flex-1 overflow-y-auto p-4 space-y-4 bg-[#040914]">
+                    
+                    <!-- Initial Assistant Greeting -->
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 flex-shrink-0 text-sm">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div class="bg-slate-900 border border-slate-800 text-slate-200 p-4 rounded-2xl rounded-tl-none text-xs leading-relaxed max-w-[90%] shadow-md space-y-2">
+                            <p class="font-bold text-white">Karnataka SCRB Intelligence Assistant Online 👋</p>
+                            <p class="text-slate-300">Ask any question using normal keywords or voice typing in <strong>English</strong> or <strong>Kannada</strong> (e.g. <em>"active cases in bangalore"</em>, <em>"wanted criminals"</em>, <em>"inspect Mani details"</em>).</p>
+                            <p class="text-[11px] text-amber-400/90 font-semibold flex items-center gap-1.5">
+                                <i class="fa-solid fa-microphone text-xs"></i> Click the Microphone button below to use Voice Typing!
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Input Box with Microphone -->
+                <div class="p-3 bg-[#070F22] border-t border-slate-800/80">
+                    <div class="relative flex items-center gap-2">
+                        <div class="relative flex-1">
+                            <input type="text" id="message" placeholder="Ask AI using keywords in English/Kannada or click mic..." 
+                                class="w-full bg-slate-950 border border-slate-700/80 rounded-xl pl-4 pr-12 py-2.5 text-xs text-slate-100 placeholder-slate-400 outline-none focus:border-amber-500 transition">
+                            
+                            <button id="voice-btn" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-amber-400 flex items-center justify-center transition" title="Start Voice Typing">
+                                <i class="fa-solid fa-microphone text-xs"></i>
+                            </button>
+                        </div>
+
+                        <button id="send-btn" class="w-10 h-10 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white rounded-xl flex items-center justify-center transition shadow-lg flex-shrink-0">
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- GIS Crime Map Column -->
+            <div class="lg:col-span-5 flex flex-col bg-slate-900/90 border border-slate-800 rounded-2xl shadow-xl overflow-hidden h-full">
+                <div class="bg-[#070F22] border-b border-slate-800/80 px-4 py-3 flex items-center justify-between">
+                    <h3 class="text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-emerald-400"></i> GIS Crime Hotspot Overlay
+                    </h3>
+                </div>
+                
+                <div class="flex-1 w-full bg-slate-950 relative min-h-[300px]">
+                    <div id="map" class="absolute inset-0 z-0"></div>
                 </div>
             </div>
-        `;
-        
-        input.value = "";
-        
-        const loadingId = "loading-" + Date.now();
-        
-        // Append loading indicator
-        chatBox.innerHTML += `
-            <div id="${loadingId}" class="flex items-start gap-3 mb-4">
-                <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white flex-shrink-0">
-                    <i class="fa-solid fa-robot text-sm"></i>
-                </div>
-                <div class="bg-[#1e293b] text-slate-400 px-4 py-3 rounded-2xl rounded-tl-none text-sm border border-slate-700/50 shadow-sm flex items-center gap-2">
-                    <i class="fa-solid fa-circle-notch fa-spin"></i> Thinking...
-                </div>
-            </div>
-        `;
-        
-        chatBox.scrollTop = chatBox.scrollHeight;
-        
-        try {
-            const response = await fetch("/ai/", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRFToken": getCookie("csrftoken")
-                },
-                body: JSON.stringify({ query: msg })
-            });
-            
-            const data = await response.json();
-            document.getElementById(loadingId).remove();
-            
-            // Format markdown or line breaks simply for now (if any)
-            const formattedResponse = data.response.replace(/\n/g, '<br>');
-            
-            chatBox.innerHTML += `
-                <div class="flex items-start gap-3 mb-4">
-                    <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white flex-shrink-0">
-                        <i class="fa-solid fa-robot text-sm"></i>
-                    </div>
-                    <div class="bg-[#1e293b] text-slate-200 px-4 py-3 rounded-2xl rounded-tl-none text-sm max-w-[85%] border border-slate-700/50 shadow-sm">
-                        ${formattedResponse}
-                    </div>
-                </div>
-            `;
-            
-        } catch (error) {
-            document.getElementById(loadingId).remove();
-            
-            chatBox.innerHTML += `
-                <div class="flex items-start gap-3 mb-4">
-                    <div class="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center text-white flex-shrink-0">
-                        <i class="fa-solid fa-triangle-exclamation text-sm"></i>
-                    </div>
-                    <div class="bg-red-500/10 text-red-400 border border-red-500/20 px-4 py-3 rounded-2xl rounded-tl-none text-sm max-w-[85%] shadow-sm">
-                        Failed to connect to AI server. Please try again.
-                    </div>
-                </div>
-            `;
-            
-        } finally {
-            isProcessing = false;
-            button.disabled = false;
-            input.disabled = false;
-            input.focus();
-            chatBox.scrollTop = chatBox.scrollHeight;
-        }
-    }
 
-    function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie) {
-            const cookies = document.cookie.split(";");
-            for (let cookie of cookies) {
-                cookie = cookie.trim();
-                if (cookie.startsWith(name + "=")) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
+        </div>
+
+    </main>
+
+    <!-- Leaflet GIS Map JS -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Leaflet map setup
+        const map = L.map('map').setView([12.9716, 77.5946], 10);
+        
+        L.tileLayer(
+            'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+            {
+                attribution: '© OpenStreetMap contributors © CARTO',
+                subdomains: 'abcd',
+                maxZoom: 20
+            }
+        ).addTo(map);
+
+        L.marker([12.9352, 77.6245]).addTo(map)
+            .bindPopup("<b>FIR-KA-2026-089</b><br>Koramangala Armed Robbery")
+            .openPopup();
+
+        const chatBox = document.getElementById("chat-box");
+        const input = document.getElementById("message");
+        const sendBtn = document.getElementById("send-btn");
+        const voiceBtn = document.getElementById("voice-btn");
+        const voiceIndicator = document.getElementById("voice-indicator");
+        const clearChatBtn = document.getElementById("clear-chat-btn");
+
+        let isProcessing = false;
+        let isListening = false;
+        let recognition = null;
+
+        // Web Speech API Voice Typing
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.lang = 'en-IN';
+
+            recognition.onstart = function() {
+                isListening = true;
+                voiceIndicator.classList.remove('hidden');
+                voiceIndicator.classList.add('flex');
+                voiceBtn.classList.add('bg-rose-500/20', 'text-rose-400', 'border', 'border-rose-500/40', 'animate-pulse');
+            };
+
+            recognition.onresult = function(event) {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
                 }
+                input.value = transcript;
+            };
+
+            recognition.onerror = function(event) {
+                console.warn('Speech error:', event.error);
+                stopVoiceRecognition();
+            };
+
+            recognition.onend = function() {
+                stopVoiceRecognition();
+            };
+
+            voiceBtn.addEventListener('click', function() {
+                if (isListening) {
+                    recognition.stop();
+                } else {
+                    try {
+                        recognition.start();
+                    } catch (e) {
+                        console.error(e);
+                    }
+                }
+            });
+        } else {
+            voiceBtn.title = "Voice recognition not supported in browser";
+            voiceBtn.classList.add('opacity-40', 'cursor-not-allowed');
+        }
+
+        function stopVoiceRecognition() {
+            isListening = false;
+            voiceIndicator.classList.add('hidden');
+            voiceIndicator.classList.remove('flex');
+            voiceBtn.classList.remove('bg-rose-500/20', 'text-rose-400', 'border', 'border-rose-500/40', 'animate-pulse');
+        }
+
+        // Reset Chat
+        clearChatBtn.addEventListener('click', function() {
+            chatBox.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 flex-shrink-0 text-sm">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 text-slate-200 p-4 rounded-2xl rounded-tl-none text-xs leading-relaxed max-w-[90%] shadow-md space-y-2">
+                        <p class="font-bold text-white">Karnataka SCRB Intelligence Assistant Session Cleared 🔄</p>
+                        <p class="text-slate-300">Ready for new queries in English or Kannada.</p>
+                    </div>
+                </div>
+            `;
+        });
+
+        sendBtn.addEventListener("click", sendMessage);
+        input.addEventListener("keydown", function(e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        window.sendQuickPrompt = function(promptText) {
+            input.value = promptText;
+            sendMessage();
+        };
+
+        async function sendMessage() {
+            if (isProcessing) return;
+            const msg = input.value.trim();
+            if (msg === "") return;
+
+            if (isListening && recognition) {
+                recognition.stop();
+            }
+
+            isProcessing = true;
+            sendBtn.disabled = true;
+            input.disabled = true;
+
+            chatBox.innerHTML += `
+                <div class="flex items-start justify-end gap-3 mb-4">
+                    <div class="bg-amber-600 text-white px-4 py-3 rounded-2xl rounded-tr-none text-xs max-w-[85%] shadow-md font-medium">
+                        ${escapeHtml(msg)}
+                    </div>
+                    <div class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-amber-400 flex-shrink-0 text-xs font-bold">
+                        You
+                    </div>
+                </div>
+            `;
+
+            input.value = "";
+            const loadingId = "loading-" + Date.now();
+
+            chatBox.innerHTML += `
+                <div id="${loadingId}" class="flex items-start gap-3 mb-4">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 flex-shrink-0 text-xs">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="bg-slate-900 text-slate-400 px-4 py-3 rounded-2xl rounded-tl-none text-xs border border-slate-800 shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-circle-notch fa-spin text-amber-400"></i> Querying Karnataka SCRB Intelligence Engine...
+                    </div>
+                </div>
+            `;
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const response = await fetch("/ai/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie("csrftoken")
+                    },
+                    body: JSON.stringify({ query: msg })
+                });
+
+                const data = await response.json();
+                document.getElementById(loadingId).remove();
+
+                let formattedResponse = parseMarkdown(data.response);
+
+                chatBox.innerHTML += `
+                    <div class="flex items-start gap-3 mb-4">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 flex-shrink-0 text-xs">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div class="bg-slate-900 text-slate-200 p-4 rounded-2xl rounded-tl-none text-xs leading-relaxed max-w-[90%] border border-slate-800 shadow-md">
+                            ${formattedResponse}
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById(loadingId).remove();
+                chatBox.innerHTML += `
+                    <div class="flex items-start gap-3 mb-4">
+                        <div class="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 flex-shrink-0 text-xs">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="bg-rose-500/10 text-rose-300 border border-rose-500/30 p-3 rounded-2xl text-xs">
+                            Connection error. Ensure server is running.
+                        </div>
+                    </div>
+                `;
+            } finally {
+                isProcessing = false;
+                sendBtn.disabled = false;
+                input.disabled = false;
+                input.focus();
+                chatBox.scrollTop = chatBox.scrollHeight;
             }
         }
-        return cookieValue;
-    }
-});
-</script>
 
-<style>
-/* Leaflet map tweaks for dark theme */
-.leaflet-container {
-    background: #0a0f18;
-}
-.leaflet-control-zoom a {
-    background-color: #1e293b !important;
-    color: #94a3b8 !important;
-    border-color: #334155 !important;
-}
-.leaflet-control-zoom a:hover {
-    background-color: #334155 !important;
-    color: #f8fafc !important;
-}
-</style>
-{% endblock %}
+        function parseMarkdown(text) {
+            if (!text) return "";
+            return text
+                .replace(/\n/g, '<br>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/`([^`]+)`/g, '<code class="bg-slate-950 px-1.5 py-0.5 rounded text-amber-400 font-mono text-[11px]">$1</code>')
+                .replace(/\[(.*?)\]\((.*?)\)/g, function(match, title, url) {
+                    if (url.includes('/suspect/')) {
+                        const id = url.split('/suspect/')[1];
+                        return `<a href="/suspect/${id}/" class="text-amber-400 font-bold hover:underline">${title}</a>`;
+                    }
+                    if (url.includes('/crime/')) {
+                        const id = url.split('/crime/')[1];
+                        return `<a href="/crime/${id}/" class="text-amber-400 font-bold hover:underline">${title}</a>`;
+                    }
+                    if (url.includes('/officer/')) {
+                        const id = url.split('/officer/')[1];
+                        return `<a href="/officer/${id}/" class="text-amber-400 font-bold hover:underline">${title}</a>`;
+                    }
+                    return `<a href="${url}" class="text-amber-400 font-bold hover:underline">${title}</a>`;
+                });
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, function(m) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                }[m];
+            });
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie) {
+                const cookies = document.cookie.split(";");
+                for (let cookie of cookies) {
+                    cookie = cookie.trim();
+                    if (cookie.startsWith(name + "=")) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    });
+    </script>
+</body>
+</html>

@@ -1,120 +1,65 @@
-<header
-    class="h-20 bg-[#050B14] border-b border-slate-800/50
-           flex items-center justify-between
-           px-8">
-
-    <!-- ========================= -->
-    <!-- Left -->
-    <!-- ========================= -->
-
-    <div class="flex items-center gap-5">
-
-        <!-- Mobile Menu -->
-
-        <button
-            id="menu-btn"
-            class="lg:hidden text-2xl text-slate-300">
-
-            <i class="fa-solid fa-bars"></i>
-
-        </button>
-
-        <!-- Search -->
-
-        <form action="{% url 'crime_list' %}" method="GET" class="relative hidden md:block">
-
-            <i class="fa-solid fa-magnifying-glass absolute left-4 top-4 text-slate-400"></i>
-
-            <input
-                type="text"
-                name="search"
-                placeholder="Search crimes, suspects, officers..."
-                class="w-96 bg-slate-800 border border-slate-700 rounded-xl pl-11 pr-4 py-3 outline-none focus:border-indigo-500 transition">
-        </form>
-
+{% load static %}
+<header class="h-20 bg-[#070F22] border-b border-slate-800/80 flex items-center justify-between px-6 z-20 shadow-md relative">
+    <!-- Left: Mobile Menu & Portal Title -->
+    <div class="flex items-center gap-4">
     </div>
 
-    <!-- ========================= -->
-    <!-- Right -->
-    <!-- ========================= -->
-
-    <div class="flex items-center gap-6">
-
-        <!-- Current Date -->
-
-        <div
-            class="hidden lg:flex
-                   items-center
-                   gap-2
-                   text-slate-400">
-
-            <i class="fa-regular fa-calendar"></i>
-
+    <!-- Right: Header Controls & Officer Badge Info -->
+    <div class="flex items-center gap-4 sm:gap-5">
+        <!-- Date Display -->
+        <div class="hidden lg:flex items-center gap-2 text-xs font-medium text-slate-300 bg-slate-900/80 border border-slate-800 px-3.5 py-2 rounded-xl">
+            <i class="fa-regular fa-calendar text-amber-400"></i>
             <span id="currentDate"></span>
-
         </div>
 
-        <!-- Notification -->
+        <!-- Role Badge -->
+        {% if current_officer %}
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider rounded-xl border {% if current_officer.role == 'Administrator' %}bg-rose-500/10 text-rose-400 border-rose-500/30{% else %}bg-amber-500/10 text-amber-400 border-amber-500/30{% endif %}">
+            <i class="fa-solid {% if current_officer.role == 'Administrator' %}fa-user-gear{% else %}fa-user-shield{% endif %}"></i>
+            {{ current_officer.role }}
+        </span>
+        {% else %}
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider rounded-xl border bg-blue-500/10 text-blue-400 border-blue-500/30">
+            <i class="fa-solid fa-user-shield"></i>
+            Police Officer
+        </span>
+        {% endif %}
 
-        <button
-            class="icon-button">
-
-            <i class="fa-regular fa-bell"></i>
-
-            <span class="notification-dot"></span>
-
-        </button>
-
-        <!-- Messages -->
-
-        <button
-            class="icon-button">
-
-            <i class="fa-regular fa-envelope"></i>
-
-        </button>
-
-        <!-- Dark Mode -->
-
-        <button
-
-            id="theme-toggle"
-
-            class="icon-button">
-
-            <i class="fa-solid fa-moon"></i>
-
-        </button>
-
-        <!-- Profile -->
-
-        <div
-            class="flex items-center gap-3">
-
-            <div>
-
-                <p class="font-semibold">
-
-                    Administrator
-
-                </p>
-
-                <small class="text-slate-400">
-
-                    Crime Intelligence Unit
-
-                </small>
-
+        <!-- Logged In Officer Info Card -->
+        {% if current_officer %}
+        <a href="{% url 'officer_detail' current_officer.officer_id %}" class="flex items-center gap-3 group hover:bg-slate-800/80 p-1.5 rounded-xl border border-slate-800 transition">
+            <div class="relative">
+                {% if current_officer.photo %}
+                    <img src="{{ current_officer.photo.url }}" class="w-10 h-10 rounded-xl object-cover border border-amber-500/40 shadow">
+                {% elif current_officer.photo_url %}
+                    <img src="{{ current_officer.photo_url }}" class="w-10 h-10 rounded-xl object-cover border border-amber-500/40 shadow">
+                {% else %}
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 font-bold text-sm">
+                        {{ current_officer.name|slice:":2"|upper }}
+                    </div>
+                {% endif %}
+                <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-slate-900 rounded-full"></span>
             </div>
+            <div class="hidden md:block text-left">
+                <p class="font-bold text-xs text-white group-hover:text-amber-400 transition">{{ current_officer.rank }} {{ current_officer.name }}</p>
+                <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
+                    <span class="font-mono text-amber-400">{{ current_officer.badge_number }}</span>
+                    <span>•</span>
+                    <span class="truncate max-w-[120px]">{{ current_officer.station }}</span>
+                </div>
+            </div>
+        </a>
+        {% endif %}
 
-            <img
-
-                src="https://ui-avatars.com/api/?name=Admin"
-
-                class="w-12 h-12 rounded-full">
-
-        </div>
-
+        <!-- Logout Link -->
+        {% if user.is_authenticated %}
+        <a href="{% url 'logout' %}" class="p-2.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-xl transition" title="Logout Session">
+            <i class="fa-solid fa-right-from-bracket text-base"></i>
+        </a>
+        {% else %}
+        <a href="{% url 'login' %}" class="p-2.5 text-slate-400 hover:text-amber-400 hover:bg-slate-800 rounded-xl transition" title="Officer Login">
+            <i class="fa-solid fa-right-to-bracket text-base"></i>
+        </a>
+        {% endif %}
     </div>
-
 </header>

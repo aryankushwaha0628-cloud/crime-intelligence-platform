@@ -1,96 +1,341 @@
 {% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Criminal Dossier - {{ suspect.name }} ({{ suspect.suspect_id }}) | KSP-CIIMS{% endblock %}
 
 {% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
 
-<h2>Suspect Details</h2>
-
-<div class="card mb-4">
-
-    <div class="card-body">
-
-        <h3 class="text-xl font-semibold text-white mb-4">Suspect Details</h3>
-
-        <p>
-            <strong>Suspect ID:</strong>
-            {{ suspect.suspect_id }}
-        </p>
-
-        <p>
-            <strong>Name:</strong>
-            {{ suspect.name }}
-        </p>
-
-        <p>
-            <strong>Age:</strong>
-            {{ suspect.age }}
-        </p>
-
-        <p>
-            <strong>Address:</strong>
-            {{ suspect.address }}
-        </p>
-
-        <p>
-            <strong>Phone:</strong>
-            {{ suspect.phone }}
-        </p>
-
+    <!-- Header Action Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#070F22] p-4 rounded-2xl border border-slate-800/80 shadow-md">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'suspect_list' %}" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <div>
+                <h1 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-user-secret text-amber-400"></i>
+                    State Criminal Dossier
+                </h1>
+                <p class="text-xs text-slate-400">Karnataka State Crime Records Bureau • Record #{{ suspect.suspect_id }}</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{% url 'print_criminal_report' suspect.suspect_id %}" target="_blank" class="px-4 py-2 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white text-xs font-bold rounded-xl shadow-lg transition flex items-center gap-2">
+                <i class="fa-solid fa-file-pdf"></i> Export Official Report (PDF)
+            </a>
+            <button onclick="window.print()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl border border-slate-700 transition flex items-center gap-2">
+                <i class="fa-solid fa-print"></i> Print Dossier
+            </button>
+        </div>
     </div>
 
-</div>
+    <!-- Top Dossier Summary Header Card -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+        <div class="absolute right-4 top-4 opacity-5 pointer-events-none">
+            <i class="fa-solid fa-fingerprint text-9xl text-amber-500"></i>
+        </div>
 
-<div class="card">
+        <div class="flex flex-col md:flex-row items-center md:items-start gap-6 relative z-10">
+            <!-- Criminal Mugshot Photo -->
+            <div class="relative flex-shrink-0">
+                {% if suspect.photo %}
+                    <img src="{{ suspect.photo.url }}" alt="{{ suspect.name }}" class="w-40 h-44 rounded-2xl object-cover border-2 border-slate-700 shadow-2xl">
+                {% elif suspect.photo_url %}
+                    <img src="{{ suspect.photo_url }}" alt="{{ suspect.name }}" class="w-40 h-44 rounded-2xl object-cover border-2 border-slate-700 shadow-2xl">
+                {% else %}
+                    <div class="w-40 h-44 rounded-2xl bg-slate-950 border-2 border-slate-800 flex flex-col items-center justify-center text-slate-500 shadow-2xl">
+                        <i class="fa-solid fa-user text-5xl mb-2"></i>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Police Mugshot</span>
+                    </div>
+                {% endif %}
+                
+                <!-- Status Badge Overlay -->
+                <span class="absolute -bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider rounded-md border shadow-lg {% if suspect.status == 'Wanted' %}bg-rose-500/20 text-rose-400 border-rose-500/40{% elif suspect.status == 'Arrested' or suspect.status == 'Convicted' %}bg-purple-500/20 text-purple-300 border-purple-500/40{% else %}bg-amber-500/20 text-amber-400 border-amber-500/40{% endif %}">
+                    {{ suspect.status }}
+                </span>
+            </div>
 
-    <div class="card-header">
-        Linked Crimes
+            <!-- Profile Summary & Key Info -->
+            <div class="flex-1 text-center md:text-left space-y-3">
+                <div>
+                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                        <h2 class="text-2xl font-extrabold text-white">{{ suspect.name }}</h2>
+                        <span class="px-2.5 py-1 text-xs font-mono font-bold bg-slate-800 text-amber-400 border border-slate-700 rounded-lg">
+                            ID: {{ suspect.suspect_id }}
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">
+                        <span class="font-bold text-slate-300">Aliases:</span> {{ suspect.aliases|default:"None Reported" }}
+                    </p>
+                </div>
+
+                <!-- Quick Attributes Matrix -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                    <div class="bg-slate-950/80 border border-slate-800 p-2.5 rounded-xl">
+                        <span class="block text-[10px] text-slate-400 uppercase font-semibold">Age / Gender</span>
+                        <span class="text-xs font-bold text-white">{{ suspect.age }} Yrs • {{ suspect.gender }}</span>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 p-2.5 rounded-xl">
+                        <span class="block text-[10px] text-slate-400 uppercase font-semibold">Crime Category</span>
+                        <span class="text-xs font-bold text-amber-400 truncate block">{{ suspect.crime_category }}</span>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 p-2.5 rounded-xl">
+                        <span class="block text-[10px] text-slate-400 uppercase font-semibold">District / State</span>
+                        <span class="text-xs font-bold text-slate-200">{{ suspect.district }}, {{ suspect.state }}</span>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 p-2.5 rounded-xl">
+                        <span class="block text-[10px] text-slate-400 uppercase font-semibold">Court Status</span>
+                        <span class="text-xs font-bold text-blue-400 truncate block">{{ suspect.court_status }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Risk Gauge Box -->
+            <div class="w-full md:w-56 bg-slate-950/90 border border-slate-800 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">AI Recidivism Risk</span>
+                
+                <!-- Circular Risk Gauge Indicator -->
+                <div class="relative w-24 h-24 flex items-center justify-center my-1">
+                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                        <path class="text-slate-800" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="{% if suspect.risk_score >= 75 %}text-rose-500{% elif suspect.risk_score >= 45 %}text-amber-500{% else %}text-emerald-500{% endif %}" stroke-dasharray="{{ suspect.risk_score }}, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <div class="absolute flex flex-col items-center">
+                        <span class="text-xl font-black text-white font-mono">{{ suspect.risk_score }}%</span>
+                        <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded {% if suspect.risk_score >= 75 %}bg-rose-500/20 text-rose-400{% elif suspect.risk_score >= 45 %}bg-amber-500/20 text-amber-400{% else %}bg-emerald-500/20 text-emerald-400{% endif %}">
+                            {{ suspect.risk_level }}
+                        </span>
+                    </div>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1 line-clamp-2">{{ suspect.risk_reasoning }}</p>
+            </div>
+        </div>
     </div>
 
-    <div class="card-body">
+    <!-- Main Content Layout (Grid) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        <table class="table table-bordered">
+        <!-- Left Column: Assigned Officer Card & Physical Identification -->
+        <div class="space-y-6">
 
-            <thead>
-                <tr>
-                    <th>Crime ID</th>
-                    <th>Title</th>
-                    <th>Type</th>
-                    <th>Area</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
+            <!-- Assigned Investigating Officer Link Card -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <h3 class="text-xs font-bold text-white uppercase tracking-wider border-b border-slate-800 pb-3 mb-4 flex items-center justify-between">
+                    <span class="flex items-center gap-2">
+                        <i class="fa-solid fa-user-shield text-amber-400"></i>
+                        Assigned Investigating Officer
+                    </span>
+                </h3>
 
-            <tbody>
-
-                {% for crime in linked_crimes %}
-
-                <tr>
-                    <td>
-                        <a href="{% url 'crime_detail' crime_id=crime.crime_id %}">
-                            {{ crime.crime_id }}
+                {% if assigned_officer %}
+                <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center gap-3">
+                        {% if assigned_officer.photo %}
+                            <img src="{{ assigned_officer.photo.url }}" class="w-12 h-12 rounded-xl object-cover border border-amber-500/30">
+                        {% elif assigned_officer.photo_url %}
+                            <img src="{{ assigned_officer.photo_url }}" class="w-12 h-12 rounded-xl object-cover border border-amber-500/30">
+                        {% else %}
+                            <div class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold">
+                                {{ assigned_officer.name|slice:":2"|upper }}
+                            </div>
+                        {% endif %}
+                        <div>
+                            <h4 class="text-sm font-bold text-white">{{ assigned_officer.rank }} {{ assigned_officer.name }}</h4>
+                            <p class="text-[11px] font-mono text-amber-400">{{ assigned_officer.badge_number }}</p>
+                            <p class="text-[10px] text-slate-400">{{ assigned_officer.station }}</p>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/60 flex items-center justify-between text-xs">
+                        <span class="text-slate-400"><i class="fa-solid fa-phone mr-1 text-slate-500"></i> {{ assigned_officer.phone }}</span>
+                        <a href="{% url 'officer_detail' assigned_officer.officer_id %}" class="px-3 py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-lg text-xs font-semibold transition">
+                            View Profile &rarr;
                         </a>
-                    </td>
-                    <td>{{ crime.title }}</td>
-                    <td>{{ crime.crime_type }}</td>
-                    <td>{{ crime.area }}</td>
-                    <td>{{ crime.status }}</td>
-                </tr>
+                    </div>
+                </div>
+                {% else %}
+                <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-center">
+                    <p class="text-xs text-slate-400">No primary officer assigned to this suspect dossier.</p>
+                </div>
+                {% endif %}
+            </div>
 
-                {% empty %}
+            <!-- Criminal Identification & Demographics -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                <h3 class="text-xs font-bold text-white uppercase tracking-wider border-b border-slate-800 pb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-id-card text-amber-400"></i>
+                    Demographics & Identification
+                </h3>
 
-                <tr>
-                    <td colspan="5" class="text-center">
-                        No crimes linked to this suspect
-                    </td>
-                </tr>
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <span class="text-[10px] text-slate-400 uppercase font-semibold block">Identification Marks</span>
+                        <p class="text-slate-200 font-medium bg-slate-950 p-2.5 rounded-lg border border-slate-800 mt-1">
+                            {{ suspect.identification_marks|default:"Scar on left cheek, tattoo on right wrist" }}
+                        </p>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-slate-400 uppercase font-semibold block">Gang Affiliation</span>
+                        <p class="text-amber-400 font-bold bg-slate-950 p-2.5 rounded-lg border border-slate-800 mt-1">
+                            {{ suspect.gang_affiliation|default:"Independent" }}
+                        </p>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-slate-400 uppercase font-semibold block">Known Associates</span>
+                        <p class="text-slate-300 bg-slate-950 p-2.5 rounded-lg border border-slate-800 mt-1">
+                            {{ suspect.known_associates|default:"None listed" }}
+                        </p>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-slate-400 uppercase font-semibold block">Last Known Address</span>
+                        <p class="text-slate-300 bg-slate-950 p-2.5 rounded-lg border border-slate-800 mt-1">
+                            {{ suspect.address }}
+                        </p>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-slate-400 uppercase font-semibold block">Contact Phone</span>
+                        <p class="text-slate-300 font-mono bg-slate-950 p-2.5 rounded-lg border border-slate-800 mt-1">
+                            {{ suspect.phone }}
+                        </p>
+                    </div>
+                </div>
+            </div>
 
-                {% endfor %}
+            <!-- AI Summary Card -->
+            <div class="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-robot"></i>
+                    AI Intelligence Assessment
+                </h3>
+                <p class="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
+                    {{ ai_summary }}
+                </p>
+            </div>
+        </div>
 
-            </tbody>
+        <!-- Middle & Right Columns: Timeline, Linked Crimes, Evidence Gallery -->
+        <div class="lg:col-span-2 space-y-6">
 
-        </table>
+            <!-- Linked Crime History & FIRs -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+                    <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-folder-open text-amber-400"></i>
+                        Linked Crime History & FIR Records ({{ linked_crimes.count }})
+                    </h3>
+                </div>
+
+                {% if linked_crimes %}
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-950 text-slate-400 uppercase font-semibold border-b border-slate-800">
+                            <tr>
+                                <th class="p-3">FIR #</th>
+                                <th class="p-3">Crime Title</th>
+                                <th class="p-3">Type</th>
+                                <th class="p-3">Date</th>
+                                <th class="p-3">Status</th>
+                                <th class="p-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                            {% for crime in linked_crimes %}
+                            <tr class="hover:bg-slate-800/50 transition">
+                                <td class="p-3 font-mono font-bold text-amber-400">{{ crime.fir_number }}</td>
+                                <td class="p-3 font-semibold text-white">{{ crime.title }}</td>
+                                <td class="p-3 text-slate-300">{{ crime.crime_type }}</td>
+                                <td class="p-3 text-slate-400 font-mono">{{ crime.date }}</td>
+                                <td class="p-3">
+                                    <span class="px-2 py-0.5 text-[10px] font-bold rounded {% if crime.status == 'Solved' or crime.status == 'Closed' %}bg-emerald-500/20 text-emerald-300{% else %}bg-blue-500/20 text-blue-300{% endif %}">
+                                        {{ crime.status }}
+                                    </span>
+                                </td>
+                                <td class="p-3 text-right">
+                                    <a href="{% url 'crime_detail' crime.crime_id %}" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded-lg text-[11px] font-medium transition">
+                                        Case File
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-xs text-slate-400 py-4 text-center">No linked FIR cases found for this criminal.</p>
+                {% endif %}
+            </div>
+
+            <!-- Chronological Investigation Timeline -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+                    <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-timeline text-amber-400"></i>
+                        Chronological Investigation Timeline
+                    </h3>
+                </div>
+
+                {% if timeline_events %}
+                <div class="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-800">
+                    {% for event in timeline_events %}
+                    <div class="relative group">
+                        <!-- Circle Marker -->
+                        <div class="absolute -left-6 top-1 w-4 h-4 rounded-full border-2 border-slate-900 bg-amber-500 shadow-md"></div>
+                        
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800/80 hover:border-amber-500/30 transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-amber-400 uppercase tracking-wide">{{ event.event_type }}</span>
+                                <span class="text-[11px] font-mono text-slate-400">{{ event.event_date|date:"Y-m-d H:i" }}</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-white">{{ event.title }}</h4>
+                            <p class="text-xs text-slate-300 mt-1 leading-relaxed">{{ event.description }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-xs text-slate-400 py-4 text-center">No chronological timeline entries recorded yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- Linked Evidence Gallery -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+                    <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-boxes-stacked text-amber-400"></i>
+                        Linked Evidence Gallery & Forensic Items ({{ evidences.count }})
+                    </h3>
+                    <a href="{% url 'add_evidence' %}" class="px-3 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-xl text-xs font-bold transition">
+                        + Upload Evidence
+                    </a>
+                </div>
+
+                {% if evidences %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {% for item in evidences %}
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 hover:border-slate-700 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 text-[9px] font-bold uppercase rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                                {{ item.evidence_type }}
+                            </span>
+                            <span class="text-[10px] font-mono text-slate-500">{{ item.evidence_id }}</span>
+                        </div>
+                        <h4 class="text-xs font-bold text-white">{{ item.title }}</h4>
+                        <p class="text-[11px] text-slate-400 line-clamp-2">{{ item.description }}</p>
+                        <div class="pt-2 border-t border-slate-800/60 flex items-center justify-between text-[11px]">
+                            <span class="text-slate-400"><i class="fa-solid fa-user-check text-emerald-400"></i> {{ item.uploaded_by.name|default:"State Forensic" }}</span>
+                            <span class="font-mono text-amber-400">{{ item.verification_status }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-xs text-slate-400 py-4 text-center">No forensic evidence attached to this dossier yet.</p>
+                {% endif %}
+            </div>
+
+        </div>
 
     </div>
 
 </div>
-
 {% endblock %}

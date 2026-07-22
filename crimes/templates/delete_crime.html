@@ -1,33 +1,37 @@
 {% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete FIR Case - {{ crime.fir_number }} | KSP-CIIMS{% endblock %}
 
 {% block content %}
+<div class="max-w-xl mx-auto space-y-6 pt-8">
 
-<h2>Delete Crime</h2>
+    <div class="bg-slate-900/90 border border-rose-500/30 rounded-2xl p-8 shadow-2xl text-center space-y-4">
+        <div class="w-16 h-16 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 text-2xl mx-auto">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
 
-<p>
-Are you sure you want to delete:
-<strong>{{ crime.title }}</strong> ?
-</p>
+        <div>
+            <h1 class="text-xl font-bold text-white">Confirm Case Deletion</h1>
+            <p class="text-xs text-slate-400 mt-1">Are you sure you want to permanently purge FIR Case <strong class="text-amber-400 font-mono">{{ crime.fir_number }}</strong>?</p>
+        </div>
 
-<form method="POST">
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-left text-xs space-y-1">
+            <p><span class="text-slate-400 font-semibold">Title:</span> <span class="text-white font-bold">{{ crime.title }}</span></p>
+            <p><span class="text-slate-400 font-semibold">Type:</span> <span class="text-slate-300">{{ crime.crime_type }}</span></p>
+            <p><span class="text-slate-400 font-semibold">Area:</span> <span class="text-slate-300">{{ crime.area }}, {{ crime.district }}</span></p>
+        </div>
 
-    {% csrf_token %}
+        <form method="POST" class="pt-4 flex items-center justify-center gap-3">
+            {% csrf_token %}
+            <a href="{% url 'crime_detail' crime.crime_id %}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition">
+                Cancel
+            </a>
+            <button type="submit" class="px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-2">
+                <i class="fa-solid fa-trash"></i> Permanently Delete Record
+            </button>
+        </form>
+    </div>
 
-    <button
-        type="submit"
-        class="btn btn-danger">
-
-        Yes, Delete
-
-    </button>
-
-    <a href="{% url 'crime_detail' crime_id=crime.crime_id %}"
-       class="btn btn-secondary">
-
-       Cancel
-
-    </a>
-
-</form>
-
+</div>
 {% endblock %}

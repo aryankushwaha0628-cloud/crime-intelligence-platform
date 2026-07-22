@@ -1,169 +1,81 @@
 {% load static %}
-
-<aside
-    id="sidebar"
-    class="w-72 bg-[#050B14] border-r border-slate-800/50
-           flex flex-col h-screen
-           transition-all duration-300">
-
-    <!-- ========================= -->
-    <!-- Logo -->
-    <!-- ========================= -->
-
-    <div class="h-20 flex items-center px-6 border-b border-slate-800">
-
-        <div
-            class="w-12 h-12 rounded-xl
-                   bg-gradient-to-r
-                   from-indigo-600
-                   to-violet-600
-
-                   flex items-center
-                   justify-center">
-
-            <i class="fa-solid fa-shield-halved text-white text-xl"></i>
-
+<aside id="sidebar" class="w-64 bg-[#070F22] border-r border-slate-800/80 flex flex-col justify-between flex-shrink-0 absolute lg:relative z-30 min-h-screen transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-2xl">
+    <div>
+        <!-- Sidebar Brand Header -->
+        <div class="h-20 flex items-center gap-3.5 px-5 border-b border-slate-800/80 bg-slate-950/40">
+            <img src="{% static 'images/karnataka_police_logo.png' %}" alt="Karnataka State Police Emblem" class="w-10 h-10 object-contain filter drop-shadow-md">
+            <div>
+                <h2 class="text-sm font-extrabold text-white tracking-wider uppercase leading-none">KARNATAKA POLICE</h2>
+                <p class="text-[10px] font-bold text-amber-400 uppercase tracking-widest mt-1">C.I.I.M.S. PORTAL</p>
+            </div>
         </div>
 
-        <div class="ml-4">
+        <!-- Navigation Links -->
+        <div class="p-4 space-y-6">
+            <!-- Section: Primary Operations -->
+            <div>
+                <p class="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest px-3 mb-2.5">CORE SYSTEMS</p>
+                <nav class="space-y-1">
 
-            <h2 class="font-bold text-xl">
+                    <!-- 1. Executive Dashboard -->
+                    <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition {% if request.resolver_match.url_name == 'dashboard' %}bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow{% else %}text-slate-300 hover:bg-slate-800/60 hover:text-white{% endif %}">
+                        <i class="fa-solid fa-chart-line text-sm text-amber-400 w-5"></i>
+                        <span>Executive Dashboard</span>
+                    </a>
 
-                Crime AI
+                    <!-- 2. AI Investigation Desk (TOPMOST AFTER DASHBOARD) -->
+                    <a href="{% url 'ai_chat' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition {% if request.resolver_match.url_name == 'ai_chat' %}bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow-lg shadow-amber-500/5{% else %}text-amber-400 bg-amber-500/5 hover:bg-amber-500/10 border border-amber-500/20{% endif %}">
+                        <i class="fa-solid fa-robot text-sm text-amber-400 w-5"></i>
+                        <span class="flex-1">AI Investigation Desk</span>
+                        <span class="px-1.5 py-0.5 text-[9px] font-extrabold bg-amber-500/20 text-amber-300 rounded uppercase">AI CORE</span>
+                    </a>
 
-            </h2>
+                    <!-- 3. Criminal Dossiers -->
+                    <a href="{% url 'suspect_list' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition {% if request.resolver_match.url_name == 'suspect_list' or request.resolver_match.url_name == 'suspect_detail' %}bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow{% else %}text-slate-300 hover:bg-slate-800/60 hover:text-white{% endif %}">
+                        <i class="fa-solid fa-user-secret text-sm text-amber-400 w-5"></i>
+                        <span>Criminal Dossiers</span>
+                    </a>
 
-            <p class="text-slate-400 text-sm">
+                    <!-- 4. FIR & Crime Records -->
+                    <a href="{% url 'crime_list' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition {% if request.resolver_match.url_name == 'crime_list' or request.resolver_match.url_name == 'crime_detail' %}bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow{% else %}text-slate-300 hover:bg-slate-800/60 hover:text-white{% endif %}">
+                        <i class="fa-solid fa-folder-open text-sm text-amber-400 w-5"></i>
+                        <span>FIR & Crime Records</span>
+                    </a>
 
-                Intelligence Platform
+                    <!-- 5. Evidence Vault -->
+                    <a href="{% url 'evidence_list' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition {% if request.resolver_match.url_name == 'evidence_list' %}bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow{% else %}text-slate-300 hover:bg-slate-800/60 hover:text-white{% endif %}">
+                        <i class="fa-solid fa-boxes-stacked text-sm text-amber-400 w-5"></i>
+                        <span>Evidence Vault</span>
+                    </a>
 
-            </p>
+                    <!-- 6. Police Officers -->
+                    <a href="{% url 'officer_list' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition {% if request.resolver_match.url_name == 'officer_list' or request.resolver_match.url_name == 'officer_detail' %}bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow{% else %}text-slate-300 hover:bg-slate-800/60 hover:text-white{% endif %}">
+                        <i class="fa-solid fa-user-shield text-sm text-amber-400 w-5"></i>
+                        <span>Police Officers</span>
+                    </a>
 
+                </nav>
+            </div>
+
+            <!-- Section: Analytics & Intelligence -->
+            <div>
+                <p class="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest px-3 mb-2.5">ANALYTICS & INTELLIGENCE</p>
+                <nav class="space-y-1">
+
+                    <!-- Intelligence Reports -->
+                    <a href="{% url 'intelligence_reports' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition {% if request.resolver_match.url_name == 'intelligence_reports' %}bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow{% else %}text-slate-300 hover:bg-slate-800/60 hover:text-white{% endif %}">
+                        <i class="fa-solid fa-file-invoice text-sm text-amber-400 w-5"></i>
+                        <span>Intelligence Reports</span>
+                    </a>
+
+                </nav>
+            </div>
         </div>
-
     </div>
 
-    <!-- ========================= -->
-    <!-- Navigation -->
-    <!-- ========================= -->
-
-    <nav class="flex-1 overflow-y-auto px-4 py-6">
-
-        <p class="text-slate-500 uppercase text-xs mb-4 tracking-wider">
-
-            Main Menu
-
-        </p>
-
-        <!-- Dashboard -->
-
-        <a href="{% url 'dashboard' %}"
-
-           class="sidebar-link
-           {% if request.resolver_match.url_name == 'dashboard' %}
-           active
-           {% endif %}">
-
-            <i class="fa-solid fa-chart-line"></i>
-
-            <span>Dashboard</span>
-
-        </a>
-
-        <!-- Crime Records -->
-
-        <a href="{% url 'crime_list' %}"
-
-           class="sidebar-link
-           {% if request.resolver_match.url_name == 'crime_list' %}
-           active
-           {% endif %}">
-
-            <i class="fa-solid fa-folder-open"></i>
-
-            <span>Crime Records</span>
-
-        </a>
-
-        <!-- Officers -->
-
-        <a href="{% url 'officer_list' %}"
-
-           class="sidebar-link
-           {% if request.resolver_match.url_name == 'officer_list' %}
-           active
-           {% endif %}">
-
-            <i class="fa-solid fa-user-shield"></i>
-
-            <span>Officers</span>
-
-        </a>
-
-        <!-- Suspects -->
-
-        <a href="{% url 'suspect_list' %}"
-
-           class="sidebar-link
-           {% if request.resolver_match.url_name == 'suspect_list' %}
-           active
-           {% endif %}">
-
-            <i class="fa-solid fa-user-secret"></i>
-
-            <span>Suspects</span>
-
-        </a>
-
-        <!-- Crime Map -->
-
-        <a href="{% url 'crime_map' %}"
-
-           class="sidebar-link
-           {% if request.resolver_match.url_name == 'crime_map' %}
-           active
-           {% endif %}">
-
-            <i class="fa-solid fa-map-location-dot"></i>
-
-            <span>Crime Map</span>
-
-        </a>
-
-        <!-- Reports -->
-
-        <a href="{% url 'intelligence_reports' %}"
-
-           class="sidebar-link
-           {% if request.resolver_match.url_name == 'intelligence_reports' %}
-           active
-           {% endif %}">
-
-            <i class="fa-solid fa-file-lines"></i>
-
-            <span>Reports</span>
-
-        </a>
-
-
-
-
-
-        <!-- AI Assistant -->
-
-        <a href="{% url 'ai_chat' %}"
-
-           class="sidebar-link
-           {% if request.resolver_match.url_name == 'ai_chat' %}
-           active
-           {% endif %}">
-
-            <i class="fa-solid fa-robot"></i>
-
-            <span>AI Assistant</span>
-
-        </a>
-
-    </nav>
-
+    <!-- Sidebar Bottom Footer Tag -->
+    <div class="p-4 border-t border-slate-800/80 bg-slate-950/60 text-center">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">STATE CRIME RECORDS BUREAU</p>
+        <p class="text-[9px] text-slate-500 font-mono mt-0.5">KARNATAKA POLICE HEADQUARTERS</p>
+    </div>
 </aside>

@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Officer Profile - {{ officer.rank }} {{ officer.name }} | KSP-CIIMS{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Top Breadcrumb & Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#070F22] p-4 rounded-2xl border border-slate-800/80 shadow-md">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'officer_list' %}" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <div>
+                <h1 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-user-shield text-amber-400"></i>
+                    Police Officer Profile
+                </h1>
+                <p class="text-xs text-slate-400">State Crime Records Bureau • Personnel Record #{{ officer.officer_id }}</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-lg border {% if officer.role == 'Administrator' %}bg-rose-500/10 text-rose-400 border-rose-500/30{% else %}bg-amber-500/10 text-amber-400 border-amber-500/30{% endif %}">
+                {{ officer.role }}
+            </span>
+            <button onclick="window.print()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl border border-slate-700 transition flex items-center gap-2">
+                <i class="fa-solid fa-print"></i> Print Dossier
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Officer Info Card Header -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+        <!-- Watermark Icon -->
+        <div class="absolute right-6 top-6 opacity-5 pointer-events-none">
+            <i class="fa-solid fa-shield-halved text-9xl text-amber-400"></i>
+        </div>
+
+        <div class="flex flex-col md:flex-row items-center md:items-start gap-6 relative z-10">
+            <!-- Officer Photo -->
+            <div class="relative">
+                {% if officer.photo %}
+                    <img src="{{ officer.photo.url }}" alt="{{ officer.name }}" class="w-36 h-36 rounded-2xl object-cover border-2 border-amber-500/50 shadow-xl">
+                {% elif officer.photo_url %}
+                    <img src="{{ officer.photo_url }}" alt="{{ officer.name }}" class="w-36 h-36 rounded-2xl object-cover border-2 border-amber-500/50 shadow-xl">
+                {% else %}
+                    <div class="w-36 h-36 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-amber-500/40 flex items-center justify-center text-amber-400 text-4xl font-extrabold shadow-xl">
+                        {{ officer.name|slice:":2"|upper }}
+                    </div>
+                {% endif %}
+                <div class="absolute -bottom-2 -right-2 bg-amber-500 text-slate-950 font-extrabold text-[10px] uppercase px-2 py-0.5 rounded shadow">
+                    Active
+                </div>
+            </div>
+
+            <!-- Officer Details Header -->
+            <div class="flex-1 text-center md:text-left space-y-3">
+                <div>
+                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                        <h2 class="text-2xl font-extrabold text-white">{{ officer.rank }} {{ officer.name }}</h2>
+                        <span class="px-2.5 py-1 text-xs font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 rounded-lg">
+                            Badge: {{ officer.badge_number }}
+                        </span>
+                    </div>
+                    <p class="text-sm font-medium text-amber-400/90 mt-1">{{ officer.designation }} • {{ officer.station }}</p>
+                </div>
+
+                <!-- Metrics Highlights -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                    <div class="bg-slate-950/80 border border-slate-800 p-3 rounded-xl">
+                        <span class="block text-[10px] text-slate-400 uppercase font-semibold">Officer ID</span>
+                        <span class="text-sm font-bold font-mono text-white">{{ officer.officer_id }}</span>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 p-3 rounded-xl">
+                        <span class="block text-[10px] text-slate-400 uppercase font-semibold">Assigned Cases</span>
+                        <span class="text-sm font-bold text-amber-400">{{ assigned_crimes_count }}</span>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 p-3 rounded-xl">
+                        <span class="block text-[10px] text-slate-400 uppercase font-semibold">Solved Cases</span>
+                        <span class="text-sm font-bold text-emerald-400">{{ solved_crimes_count }}</span>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 p-3 rounded-xl">
+                        <span class="block text-[10px] text-slate-400 uppercase font-semibold">Active Suspects</span>
+                        <span class="text-sm font-bold text-blue-400">{{ assigned_suspects_count }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Columns -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Column 1: Personal & Station Data -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider border-b border-slate-800 pb-3 flex items-center gap-2">
+                <i class="fa-solid fa-address-card text-amber-400"></i>
+                Official Profile Information
+            </h3>
+
+            <div class="space-y-3 text-xs">
+                <div class="flex justify-between py-1.5 border-b border-slate-800/60">
+                    <span class="text-slate-400">Full Name</span>
+                    <span class="font-semibold text-white">{{ officer.name }}</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-800/60">
+                    <span class="text-slate-400">Badge Number</span>
+                    <span class="font-mono font-bold text-amber-400">{{ officer.badge_number }}</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-800/60">
+                    <span class="text-slate-400">Rank</span>
+                    <span class="font-semibold text-white">{{ officer.rank }}</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-800/60">
+                    <span class="text-slate-400">Designation</span>
+                    <span class="font-semibold text-white">{{ officer.designation }}</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-800/60">
+                    <span class="text-slate-400">Police Station</span>
+                    <span class="font-semibold text-white">{{ officer.station }}</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-800/60">
+                    <span class="text-slate-400">District</span>
+                    <span class="font-semibold text-white">{{ officer.district }}</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-800/60">
+                    <span class="text-slate-400">Email Address</span>
+                    <span class="font-mono text-slate-200">{{ officer.email|default:"scrb.officer@karnataka.gov.in" }}</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-800/60">
+                    <span class="text-slate-400">Official Contact</span>
+                    <span class="font-mono text-white">{{ officer.phone }}</span>
+                </div>
+                <div class="flex justify-between py-1.5">
+                    <span class="text-slate-400">Service Joining Date</span>
+                    <span class="font-semibold text-slate-200">{{ officer.joining_date|default:"2018-04-15" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column 2 & 3: Current Investigations & Assigned Criminals -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- Active Investigations Table -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+                    <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-folder-open text-amber-400"></i>
+                        Assigned FIR Cases ({{ assigned_crimes.count }})
+                    </h3>
+                </div>
+
+                {% if assigned_crimes %}
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-950 text-slate-400 uppercase font-semibold border-b border-slate-800">
+                            <tr>
+                                <th class="p-3">FIR Number</th>
+                                <th class="p-3">Title / Type</th>
+                                <th class="p-3">Area</th>
+                                <th class="p-3">Severity</th>
+                                <th class="p-3">Status</th>
+                                <th class="p-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                            {% for crime in assigned_crimes %}
+                            <tr class="hover:bg-slate-800/50 transition">
+                                <td class="p-3 font-mono font-bold text-amber-400">{{ crime.fir_number }}</td>
+                                <td class="p-3">
+                                    <p class="font-semibold text-white">{{ crime.title }}</p>
+                                    <span class="text-[10px] text-slate-400">{{ crime.crime_type }}</span>
+                                </td>
+                                <td class="p-3 text-slate-300">{{ crime.area }}</td>
+                                <td class="p-3">
+                                    <span class="px-2 py-0.5 text-[10px] font-bold rounded {% if crime.severity == 'Critical' or crime.severity == 'High' %}bg-rose-500/20 text-rose-300 border border-rose-500/30{% else %}bg-amber-500/20 text-amber-300 border border-amber-500/30{% endif %}">
+                                        {{ crime.severity }}
+                                    </span>
+                                </td>
+                                <td class="p-3">
+                                    <span class="px-2 py-0.5 text-[10px] font-bold rounded {% if crime.status == 'Solved' or crime.status == 'Closed' %}bg-emerald-500/20 text-emerald-300{% else %}bg-blue-500/20 text-blue-300{% endif %}">
+                                        {{ crime.status }}
+                                    </span>
+                                </td>
+                                <td class="p-3 text-right">
+                                    <a href="{% url 'crime_detail' crime.crime_id %}" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded-lg text-[11px] font-medium transition">
+                                        View Case
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-xs text-slate-400 py-4 text-center">No active FIR cases assigned to this officer.</p>
+                {% endif %}
+            </div>
+
+            <!-- Linked Criminal Dossiers -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+                    <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-user-secret text-amber-400"></i>
+                        Under Investigation / Linked Criminals ({{ assigned_suspects.count }})
+                    </h3>
+                </div>
+
+                {% if assigned_suspects %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {% for suspect in assigned_suspects %}
+                    <div class="bg-slate-950/90 border border-slate-800/80 rounded-xl p-4 flex items-center gap-4 hover:border-amber-500/40 transition">
+                        {% if suspect.photo %}
+                            <img src="{{ suspect.photo.url }}" class="w-14 h-14 rounded-xl object-cover border border-slate-700">
+                        {% elif suspect.photo_url %}
+                            <img src="{{ suspect.photo_url }}" class="w-14 h-14 rounded-xl object-cover border border-slate-700">
+                        {% else %}
+                            <div class="w-14 h-14 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-amber-400 font-bold text-lg">
+                                {{ suspect.name|slice:":2"|upper }}
+                            </div>
+                        {% endif %}
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-bold text-white truncate">{{ suspect.name }}</h4>
+                                <span class="px-2 py-0.5 text-[9px] font-bold uppercase rounded bg-rose-500/20 text-rose-300">
+                                    {{ suspect.status }}
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-400">Alias: {{ suspect.aliases }}</p>
+                            <div class="mt-2 flex items-center justify-between">
+                                <span class="text-[10px] text-amber-400 font-semibold">Risk Score: {{ suspect.risk_score }}%</span>
+                                <a href="{% url 'suspect_detail' suspect.suspect_id %}" class="text-[11px] font-bold text-blue-400 hover:underline">
+                                    Dossier &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-xs text-slate-400 py-4 text-center">No criminal suspects assigned to this officer.</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

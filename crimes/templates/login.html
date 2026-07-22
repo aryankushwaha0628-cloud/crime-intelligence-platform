@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-[#040914] text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officer Authentication | Karnataka Police C.I.I.M.S.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Outfit', sans-serif; }
+    </style>
+</head>
+<body class="h-full bg-[#040914] flex items-center justify-center p-4 relative overflow-hidden">
+
+    <!-- Emblem Watermark -->
+    <div class="absolute inset-0 pointer-events-none flex items-center justify-center opacity-[0.05]">
+        <img src="{% static 'images/karnataka_police_logo.png' %}" class="w-[30rem] max-w-full object-contain filter grayscale select-none">
+    </div>
+
+    <div class="max-w-md w-full bg-slate-900/90 border border-slate-800 rounded-3xl p-8 shadow-2xl relative z-10 space-y-6">
+        <!-- Header Crest & Title -->
+        <div class="text-center space-y-2">
+            <div class="w-20 h-20 rounded-2xl bg-slate-950 border border-amber-500/30 flex items-center justify-center mx-auto shadow-xl p-2">
+                <img src="{% static 'images/karnataka_police_logo.png' %}" alt="Karnataka State Police Emblem" class="w-full h-full object-contain filter drop-shadow-md">
+            </div>
+            <h1 class="text-xl font-extrabold text-white tracking-wide uppercase pt-2">KARNATAKA STATE POLICE</h1>
+            <p class="text-xs font-bold text-amber-400 uppercase tracking-widest">CRIME INTELLIGENCE & INVESTIGATION MANAGEMENT SYSTEM</p>
+            <p class="text-[11px] text-slate-400">State Crime Records Bureau • Secure Officer Login</p>
+        </div>
+
+        {% if messages %}
+        <div class="space-y-2">
+            {% for message in messages %}
+            <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Form -->
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" for="username">Badge ID / Username</label>
+                <div class="relative">
+                    <i class="fa-solid fa-id-badge absolute left-3.5 top-3.5 text-slate-500 text-xs"></i>
+                    <input type="text" name="username" id="username" required placeholder="e.g. admin or officer1"
+                           class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white outline-none focus:border-amber-500 transition">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" for="password">Password</label>
+                <div class="relative">
+                    <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-500 text-xs"></i>
+                    <input type="password" name="password" id="password" required placeholder="••••••••"
+                           class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white outline-none focus:border-amber-500 transition">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg transition flex items-center justify-center gap-2 mt-4">
+                <i class="fa-solid fa-right-to-bracket"></i> Authenticate & Enter Portal
+            </button>
+        </form>
+
+        <!-- Quick Demo Credentials Box -->
+        <div class="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800/80 text-[11px] space-y-1">
+            <p class="font-bold text-amber-400 uppercase text-[10px] tracking-wider">Demo Credentials:</p>
+            <div class="flex justify-between text-slate-300">
+                <span><strong>Administrator:</strong> admin / admin123</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+                <span><strong>Police Officer:</strong> officer1 / officer123</span>
+            </div>
+        </div>
+
+        <div class="text-center pt-2">
+            <p class="text-[10px] text-slate-500">Government of Karnataka • Police Headquarters Bengaluru</p>
+        </div>
+    </div>
+
+</body>
+</html>
