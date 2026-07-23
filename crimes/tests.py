@@ -90,3 +90,15 @@ class KSPCIIMSTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("response", response.json())
 
+    def test_ai_assistant_suspect_query(self):
+        response = self.client.post(reverse("ai_assistant"), data={"query": "Find suspect Test Criminal"}, content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Found", response.json()["response"])
+        self.assertIn("Test Criminal", response.json()["response"])
+
+    def test_ai_assistant_crime_query(self):
+        response = self.client.post(reverse("ai_assistant"), data={"query": "Show robbery cases in Koramangala"}, content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Found", response.json()["response"])
+        self.assertIn("Robbery", response.json()["response"])
+

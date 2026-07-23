@@ -1,7 +1,8 @@
 import csv
 from io import StringIO
 import math
-from datetime import datetime, date
+import re
+from datetime import datetime, date, timedelta
 
 from django.shortcuts import render, redirect, get_object_or_404
 
@@ -638,15 +639,16 @@ def ai_assistant(request):
     if not query:
         return Response({"response": "👋 **Karnataka State Police AI Assistant Desk**\nPlease type or speak your query in English or Kannada (e.g. *'active cases in bangalore'*, *'wanted repeat offenders'*, *'evidence for robbery'*, *'inspect Ramesh Patil details'*)."})
 
-    q_lower = query.lower()
-    
-    # 1. Greetings & Kannada Greetings
+    q_lower = query.lower().strip()
+    norm = re.sub(r"[^a-z0-9 ]", " ", q_lower)
+    norm = re.sub(r"\s+", " ", norm).strip()
+
     greetings = ["hello", "hi", "hey", "namaskara", "namaste", "good morning", "good evening", "helidiri", "namaskar"]
-    if any(g in q_lower for g in greetings) and len(q_lower.split()) <= 3:
+    if any(g in norm for g in greetings) and len(norm.split()) <= 3:
         return Response({
             "response": (
                 "🙏 **Namaskara! Karnataka State Police Intelligence Assistant at your service.**\n\n"
-                "I can search the entire SCRB database using natural language or keywords in **English** and **Kannada**.\n\n"
+                "I can search the SCRB database using natural language or keywords in **English** and **Kannada**.\n\n"
                 "**Try asking queries like:**\n"
                 "• *'Show active cases in Bangalore'*\n"
                 "• *'Wanted repeat offenders and gang members'*\n"
@@ -657,21 +659,131 @@ def ai_assistant(request):
             )
         })
 
-    # 2. Check for Criminals / Suspects intent
+    def contains_any(words):
+        return any(word in norm for word in words)
+
+    def extract_area():
+        city_aliases = {
+            "bangalore": "Bengaluru",
+            "bengaluru": "Bengaluru",
+            "mysore": "Mysuru",
+            "mysuru": "Mysuru",
+            "hubli": "Hubballi",
+            "hubballi": "Hubballi",
+            "ballary": "Ballari",
+            "ballari": "Ballari",
+        }
+        for alias, canonical in city_aliases.items():
+            if alias in norm:
+                return canonical
+        match = re.search(r"\b(?:in|at|from|near|of)\s+([a-z ]+)\b", norm)
+        if match:
+            candidate = match.group(1).strip()
+            for alias, canonical in city_aliases.items():
+                if alias in candidate:
+                    return canonical
+            return candidate.title()
+        return None
+
+    def extract_crime_type():
+        crime_types = ["robbery", "cyber", "theft", "burglary", "murder", "assault", "fraud", "extortion", "arson", "kidnap", "cybercrime"]
+        for crime_type in crime_types:
+            if crime_type in norm:
+                return crime_type.title()
+        return None
+
+    def extract_status():
+        for status in ["active", "pending", "solved", "closed"]:
+            if status in norm:
+                return status.title()
+        return None
+
+    def extract_severity():
+        for severity in ["critical", "high", "medium", "low"]:
+            if severity in norm:
+                return severity.title()
+        return None
+
+    def extract_month_year():
+        month_map = {
+            "january": 1,
+            "february": 2,
+            "march": 3,
+            "april": 4,
+            "may": 5,
+            "june": 6,
+            "july": 7,
+            "august": 8,
+            "september": 9,
+            "october": 10,
+            "november": 11,
+            "december": 12,
+        }
+        month = None
+        year = None
+        for name, num in month_map.items():
+            if name in norm:
+                month = num
+                break
+        year_match = re.search(r"\b(20\d{2})\b", norm)
+        if year_match:
+            year = int(year_match.group(1))
+        return month, year
+
+    def extract_age_filter():
+        match = re.search(r"age\s+(?:above|greater than|over)\s+(\d{1,3})", norm)
+        if match:
+            return int(match.group(1)), "gt"
+        match = re.search(r"age\s+(?:below|under|less than)\s+(\d{1,3})", norm)
+        if match:
+            return int(match.group(1)), "lt"
+        return None, None
+
+    def extract_id_pattern():
+        if re.search(r"\bcr\d+\b", q_lower):
+            return re.search(r"\b(cr\d+)\b", q_lower).group(1).upper()
+        if re.search(r"\bfir[- ]?ka[- ]?\d+\b", q_lower):
+            return re.search(r"\b(fir[- ]?ka[- ]?\d+)\b", q_lower).group(1).upper().replace(" ", "-")
+        if re.search(r"\bsd\d+\b", q_lower):
+            return re.search(r"\b(sd\d+)\b", q_lower).group(1).upper()
+        if re.search(r"\bof\d+\b", q_lower):
+            return re.search(r"\b(of\d+)\b", q_lower).group(1).upper()
+        if re.search(r"\bev\d+\b", q_lower):
+            return re.search(r"\b(ev\d+)\b", q_lower).group(1).upper()
+        return None
+
+    def extract_search_terms():
+        stop_words = {
+            "find", "show", "list", "details", "suspect", "criminal", "case", "cases", "crime", "crimes",
+            "active", "pending", "solved", "closed", "the", "a", "an", "in", "on", "for", "of",
+            "to", "and", "or", "at", "from", "near", "this", "last", "high", "severity", "today",
+            "recent", "wanted", "gang", "alias", "offender", "report", "evidence", "police", "officer",
+            "inspector", "dsp", "station", "badge", "deployment", "video", "pdf", "fingerprint",
+            "weapon", "forensic", "proof", "custody", "statement", "summary"
+        }
+        return [word for word in norm.split() if len(word) > 2 and word not in stop_words]
+
     suspect_keywords = ["suspect", "criminal", "wanted", "gang", "alias", "repeat", "offender", "dossier", "high risk", "recidivism", "aparadhi", "doli", "mani", "vikram", "raju", "suresh"]
-    is_suspect_query = any(k in q_lower for k in suspect_keywords)
-    
-    # 3. Check for Crime / Cases intent
-    crime_keywords = ["case", "cases", "crime", "crimes", "fir", "robbery", "cyber", "theft", "burglary", "extortion", "active", "pending", "solved", "closed", "bangalore", "bengaluru", "koramangala", "mysuru", "hubballi", "prakarana", "hegge"]
-    is_crime_query = any(k in q_lower for k in crime_keywords)
+    is_suspect_query = contains_any(suspect_keywords)
 
-    # 4. Check for Officer intent
-    officer_keywords = ["officer", "police", "inspector", "dsp", "station", "badge", "deployment", "ramesh", "patil", "ananya", "ksp"]
-    is_officer_query = any(k in q_lower for k in officer_keywords)
+    crime_keywords = ["case", "cases", "crime", "crimes", "fir", "robbery", "cyber", "theft", "burglary", "extortion", "active", "pending", "solved", "closed", "bengaluru", "koramangala", "mysuru", "hubballi", "prakarana", "hegge", "latest", "today", "recent", "high severity", "critical"]
+    is_crime_query = contains_any(crime_keywords)
 
-    # 5. Check for Evidence intent
-    evidence_keywords = ["evidence", "cctv", "video", "fingerprint", "weapon", "forensic", "pdf", "proof", "custody", "sakshya"]
-    is_evidence_query = any(k in q_lower for k in evidence_keywords)
+    officer_keywords = ["officer", "police", "inspector", "dsp", "station", "badge", "deployment", "ramesh", "patil", "ananya", "ksp", "rajesh", "amit"]
+    is_officer_query = contains_any(officer_keywords)
+
+    evidence_keywords = ["evidence", "cctv", "video", "fingerprint", "weapon", "forensic", "pdf", "proof", "custody", "sakshya", "statement", "report"]
+    is_evidence_query = contains_any(evidence_keywords)
+
+    area = extract_area()
+    crime_type = extract_crime_type()
+    status = extract_status()
+    severity = extract_severity()
+    month, year = extract_month_year()
+    age_value, age_operator = extract_age_filter()
+    record_id = extract_id_pattern()
+    search_terms = extract_search_terms()
+    secondary_query = " ".join(search_terms) if search_terms else query
 
     results = []
 
@@ -680,7 +792,8 @@ def ai_assistant(request):
         suspects = Suspect.objects.filter(
             Q(name__icontains=query) | Q(aliases__icontains=query) | Q(gang_affiliation__icontains=query) |
             Q(known_associates__icontains=query) | Q(district__icontains=query) | Q(status__icontains=query) |
-            Q(crime_category__icontains=query)
+            Q(crime_category__icontains=query) | Q(address__icontains=secondary_query) | Q(name__icontains=secondary_query) |
+            Q(aliases__icontains=secondary_query)
         )
         if "repeat" in q_lower or "offender" in q_lower or "wanted" in q_lower:
             suspects = Suspect.objects.filter(Q(risk_score__gte=70) | Q(status="Wanted"))
@@ -704,12 +817,50 @@ def ai_assistant(request):
         )
 
         # Handle specific common city/area aliases (e.g. Bangalore vs Bengaluru)
-        if "bangalore" in q_lower or "bengaluru" in q_lower:
-            crimes = Crime.objects.filter(Q(area__icontains="bengaluru") | Q(district__icontains="bengaluru") | Q(area__icontains="koramangala"))
-        if "active" in q_lower:
-            crimes = crimes.filter(status="Active")
-        if "solved" in q_lower or "closed" in q_lower:
-            crimes = crimes.filter(status__in=["Solved", "Closed"])
+        if record_id and record_id.startswith("CR"):
+            crimes = Crime.objects.filter(crime_id__iexact=record_id)
+        elif record_id and record_id.startswith("FIR"):
+            crimes = Crime.objects.filter(fir_number__iexact=record_id)
+        else:
+            crimes = Crime.objects.all()
+            if crime_type:
+                crimes = crimes.filter(crime_type__icontains=crime_type)
+            if area:
+                crimes = crimes.filter(Q(area__icontains=area) | Q(district__icontains=area))
+            if status:
+                crimes = crimes.filter(status__iexact=status)
+            if severity:
+                crimes = crimes.filter(severity__iexact=severity)
+            if month:
+                crimes = crimes.filter(date__month=month)
+            if year:
+                crimes = crimes.filter(date__year=year)
+            if "today" in norm:
+                crimes = crimes.filter(date=date.today())
+            if "yesterday" in norm:
+                crimes = crimes.filter(date=date.today() - timedelta(days=1))
+            if "last month" in norm:
+                first_day = date.today().replace(day=1)
+                last_month_end = first_day - timedelta(days=1)
+                crimes = crimes.filter(date__month=last_month_end.month, date__year=last_month_end.year)
+            if "this month" in norm:
+                crimes = crimes.filter(date__month=date.today().month, date__year=date.today().year)
+            if "recent" in norm:
+                recent_date = date.today() - timedelta(days=30)
+                crimes = crimes.filter(date__gte=recent_date)
+            if "high severity" in norm or "critical" in norm:
+                crimes = crimes.filter(severity__in=["High", "Critical"])
+            if "solved" in norm or "closed" in norm:
+                crimes = crimes.filter(status__in=["Solved", "Closed"])
+            if "active" in norm:
+                crimes = crimes.filter(status__iexact="Active")
+            if "pending" in norm:
+                crimes = crimes.filter(status__iexact="Pending")
+            if not any([crime_type, area, record_id, status, severity, month, year]) and not contains_any(["show", "find", "list", "latest", "recent"]):
+                crimes = crimes.filter(
+                    Q(title__icontains=query) | Q(crime_type__icontains=query) | Q(area__icontains=query) |
+                    Q(district__icontains=query) | Q(description__icontains=query) | Q(fir_number__icontains=query)
+                )
 
         if crimes.exists():
             res = f"📂 **Found {crimes.count()} FIR & Crime Record(s):**\n\n"
@@ -717,50 +868,69 @@ def ai_assistant(request):
                 res += f"• **FIR {c.fir_number}: [{c.title}](file:///crime/{c.crime_id})**\n"
                 res += f"  - **Type:** {c.crime_type} | **Area:** {c.area}, {c.district}\n"
                 res += f"  - **Severity:** `{c.severity}` | **Status:** `{c.status}`\n"
-                res += f"  - **Assigned Officer:** {c.assigned_officer.rank if c.assigned_officer else ''} {c.assigned_officer.name if c.assigned_officer else 'Unassigned'}\n"
+                res += f"  - **Assigned Officer:** {c.assigned_officer.rank if c.assigned_officer else 'Unassigned'} {c.assigned_officer.name if c.assigned_officer else ''}\n"
                 res += f"  - **Date:** {c.date} | **Details:** {c.description[:120]}...\n\n"
             return Response({"response": res})
 
     if is_officer_query or "inspector" in q_lower or "dsp" in q_lower:
-        officers = Officer.objects.filter(
-            Q(name__icontains=query) | Q(badge_number__icontains=query) | Q(rank__icontains=query) |
-            Q(station__icontains=query) | Q(district__icontains=query)
-        )
+        if record_id and record_id.startswith("OF"):
+            officers = Officer.objects.filter(officer_id__iexact=record_id)
+        else:
+            officers = Officer.objects.filter(
+                Q(name__icontains=query) | Q(badge_number__icontains=query) | Q(rank__icontains=query) |
+                Q(station__icontains=query) | Q(district__icontains=query)
+            )
         if officers.exists():
             res = f"🚔 **Found {officers.count()} Police Officer Record(s):**\n\n"
             for o in officers[:5]:
+                active_cases = o.assigned_crimes.filter(status__iexact="Active").count()
                 res += f"• **[{o.rank} {o.name}](file:///officer/{o.officer_id})** ({o.badge_number})\n"
                 res += f"  - **Station:** {o.station}, {o.district} | **Role:** {o.role}\n"
-                res += f"  - **Phone:** {o.phone} | **Active Cases Assigned:** {o.assigned_crimes.filter(status='Active').count()}\n\n"
+                res += f"  - **Phone:** {o.phone} | **Active Cases Assigned:** {active_cases}\n"
+                if o.assigned_crimes.exists():
+                    crimes_list = ", ".join([c.fir_number for c in o.assigned_crimes.all()[:3]])
+                    res += f"  - **Sample Assigned Cases:** {crimes_list or 'None'}\n"
+                res += "\n"
             return Response({"response": res})
 
     if is_evidence_query:
-        evidences = Evidence.objects.filter(
-            Q(title__icontains=query) | Q(evidence_type__icontains=query) | Q(description__icontains=query) |
-            Q(chain_of_custody__icontains=query)
-        )
+        if record_id and record_id.startswith("EV"):
+            evidences = Evidence.objects.filter(evidence_id__iexact=record_id)
+        else:
+            evidences = Evidence.objects.filter(
+                Q(title__icontains=query) | Q(evidence_type__icontains=query) | Q(description__icontains=query) |
+                Q(chain_of_custody__icontains=query)
+            )
+            if "cctv" in norm:
+                evidences = evidences.filter(evidence_type__icontains="video")
+            if "fingerprint" in norm:
+                evidences = evidences.filter(evidence_type__icontains="fingerprint")
+            if "pdf" in norm:
+                evidences = evidences.filter(evidence_type__icontains="pdf")
+
         if evidences.exists():
             res = f"📦 **Found {evidences.count()} Forensic Evidence Artifact(s):**\n\n"
             for e in evidences[:5]:
                 res += f"• **Evidence #{e.evidence_id}: {e.title}** ({e.evidence_type})\n"
                 res += f"  - **Status:** `{e.verification_status}` | **Chain of Custody:** {e.chain_of_custody}\n"
-                res += f"  - **Linked Case:** FIR {e.crime.fir_number if e.crime else 'N/A'}\n\n"
+                res += f"  - **Linked Case:** FIR {e.crime.fir_number if e.crime else 'N/A'}\n"
+                res += f"  - **Related Suspect:** {e.criminal.name if e.criminal else 'N/A'}\n\n"
             return Response({"response": res})
 
     # 6. Global Search Fallback across all models
-    search_words = [w for w in q_lower.split() if len(w) > 2]
+    search_words = [word for word in norm.split() if len(word) > 2]
     matched_crimes = Crime.objects.none()
     matched_suspects = Suspect.objects.none()
     matched_officers = Officer.objects.none()
 
     for word in search_words:
-        matched_crimes = matched_crimes | Crime.objects.filter(
+        matched_crimes |= Crime.objects.filter(
             Q(title__icontains=word) | Q(area__icontains=word) | Q(crime_type__icontains=word) | Q(description__icontains=word)
         )
-        matched_suspects = matched_suspects | Suspect.objects.filter(
+        matched_suspects |= Suspect.objects.filter(
             Q(name__icontains=word) | Q(aliases__icontains=word) | Q(address__icontains=word) | Q(gang_affiliation__icontains=word)
         )
-        matched_officers = matched_officers | Officer.objects.filter(
+        matched_officers |= Officer.objects.filter(
             Q(name__icontains=word) | Q(station__icontains=word) | Q(badge_number__icontains=word)
         )
 
