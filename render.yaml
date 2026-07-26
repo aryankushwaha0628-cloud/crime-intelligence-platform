@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: crime-intelligence-platform
+    env: python
+    buildCommand: ./build.sh
+    startCommand: gunicorn crime_intelligence.wsgi:application
