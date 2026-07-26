@@ -1,0 +1,179 @@
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+    <!-- Crime Trend (Line Chart) -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-chart-line text-amber-400"></i> Crime Trend <span class="text-[10px] text-slate-400 font-normal">(Last 6 Months)</span>
+            </h3>
+            <span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30">Live SCRB</span>
+        </div>
+        <div class="h-52 relative">
+            <canvas id="crimeTrendChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Crime by Type (Doughnut Chart) -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <h3 class="text-white text-xs font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-chart-pie text-amber-400"></i> Crime Breakdown by Category
+        </h3>
+        <div class="flex items-center h-52">
+            <div class="w-1/2 h-full relative">
+                <canvas id="crimeTypeChart"></canvas>
+            </div>
+            <div class="w-1/2 pl-3 flex flex-col justify-center gap-2.5 text-xs font-medium">
+                <div class="flex justify-between items-center text-slate-300">
+                    <span class="flex items-center gap-2 text-[11px]"><div class="w-2.5 h-2.5 bg-blue-500 rounded-full"></div> Robbery</span>
+                    <span class="font-bold font-mono text-white">35%</span>
+                </div>
+                <div class="flex justify-between items-center text-slate-300">
+                    <span class="flex items-center gap-2 text-[11px]"><div class="w-2.5 h-2.5 bg-amber-500 rounded-full"></div> Cyber Crime</span>
+                    <span class="font-bold font-mono text-white">25%</span>
+                </div>
+                <div class="flex justify-between items-center text-slate-300">
+                    <span class="flex items-center gap-2 text-[11px]"><div class="w-2.5 h-2.5 bg-emerald-500 rounded-full"></div> Theft</span>
+                    <span class="font-bold font-mono text-white">20%</span>
+                </div>
+                <div class="flex justify-between items-center text-slate-300">
+                    <span class="flex items-center gap-2 text-[11px]"><div class="w-2.5 h-2.5 bg-rose-500 rounded-full"></div> Extortion</span>
+                    <span class="font-bold font-mono text-white">12%</span>
+                </div>
+                <div class="flex justify-between items-center text-slate-300">
+                    <span class="flex items-center gap-2 text-[11px]"><div class="w-2.5 h-2.5 bg-purple-500 rounded-full"></div> Burglary</span>
+                    <span class="font-bold font-mono text-white">8%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Crime Areas (Karnataka Districts) -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <div class="flex justify-between items-center mb-4 border-b border-slate-800/80 pb-3">
+            <h3 class="text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-map-pin text-amber-400"></i> Top Crime Zones (Karnataka)
+            </h3>
+            <a href="{% url 'crime_list' %}" class="text-[11px] font-bold text-amber-400 hover:underline">View All &rarr;</a>
+        </div>
+        <div class="flex flex-col gap-3.5 mt-4 text-xs">
+            <div class="flex items-center justify-between text-slate-300">
+                <span class="w-32 font-semibold truncate">Bengaluru Central</span>
+                <div class="flex-1 mx-3 h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                    <div class="h-full bg-amber-500 rounded-full" style="width: 88%;"></div>
+                </div>
+                <span class="font-mono font-bold text-white">28 FIRs</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-300">
+                <span class="w-32 font-semibold truncate">Koramangala</span>
+                <div class="flex-1 mx-3 h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                    <div class="h-full bg-amber-500 rounded-full" style="width: 72%;"></div>
+                </div>
+                <span class="font-mono font-bold text-white">19 FIRs</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-300">
+                <span class="w-32 font-semibold truncate">Mysuru City</span>
+                <div class="flex-1 mx-3 h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                    <div class="h-full bg-amber-500 rounded-full" style="width: 54%;"></div>
+                </div>
+                <span class="font-mono font-bold text-white">14 FIRs</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-300">
+                <span class="w-32 font-semibold truncate">Hubballi-Dharwad</span>
+                <div class="flex-1 mx-3 h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                    <div class="h-full bg-amber-500 rounded-full" style="width: 40%;"></div>
+                </div>
+                <span class="font-mono font-bold text-white">9 FIRs</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-300">
+                <span class="w-32 font-semibold truncate">Mangaluru Port</span>
+                <div class="flex-1 mx-3 h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                    <div class="h-full bg-amber-500 rounded-full" style="width: 30%;"></div>
+                </div>
+                <span class="font-mono font-bold text-white">6 FIRs</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Crime Trend Line Chart
+        const trendCtx = document.getElementById('crimeTrendChart');
+        if (trendCtx && typeof Chart !== 'undefined') {
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Registered FIRs',
+                        data: [14, 22, 19, 31, 26, 38],
+                        borderColor: '#D97706', // Khaki Gold
+                        backgroundColor: 'rgba(217, 119, 6, 0.15)',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#D97706',
+                        pointBorderColor: '#070F22',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255,255,255,0.06)' },
+                            ticks: { color: '#94a3b8', font: { size: 10 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Crime Type Doughnut Chart
+        const typeCtx = document.getElementById('crimeTypeChart');
+        if (typeCtx && typeof Chart !== 'undefined') {
+            new Chart(typeCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Robbery', 'Cyber Crime', 'Theft', 'Extortion', 'Burglary'],
+                    datasets: [{
+                        data: [35, 25, 20, 12, 8],
+                        backgroundColor: [
+                            '#3b82f6', // Blue
+                            '#d97706', // Amber Gold
+                            '#10b981', // Emerald
+                            '#f43f5e', // Rose
+                            '#a855f7'  // Purple
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '72%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#070f22',
+                            titleColor: '#fff',
+                            bodyColor: '#cbd5e1',
+                            borderColor: '#334155',
+                            borderWidth: 1
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register FIR Case - KSP-CIIMS{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <div class="flex items-center justify-between bg-[#070F22] p-4 rounded-2xl border border-slate-800/80 shadow-md">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'crime_list' %}" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <div>
+                <h1 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle text-amber-400"></i>
+                    File New First Information Report (FIR)
+                </h1>
+                <p class="text-xs text-slate-400">State Crime Records Bureau • Official Incident Registration</p>
+            </div>
+        </div>
+    </div>
+
+    {% if form.non_field_errors %}
+    <div class="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-200">
+        {{ form.non_field_errors }}
+    </div>
+    {% endif %}
+
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+
+            <div class="grid gap-6 sm:grid-cols-2">
+                {% for field in form %}
+                <div class="space-y-1.5 {% if field.name == 'description' %}sm:col-span-2{% endif %}">
+                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider" for="{{ field.id_for_label }}">
+                        {{ field.label }} {% if field.field.required %}<span class="text-rose-400">*</span>{% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.errors %}
+                    <p class="text-xs text-rose-400 mt-1">{{ field.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="pt-4 border-t border-slate-800 flex items-center justify-end gap-3">
+                <a href="{% url 'crime_list' %}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-signature"></i> Submit & Register FIR
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

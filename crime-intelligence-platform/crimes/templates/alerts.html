@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Critical Security & High Severity Alerts - KSP-CIIMS{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Header Action Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#070F22] p-4 rounded-2xl border border-slate-800/80 shadow-md">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 font-bold text-lg">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold text-white flex items-center gap-2">
+                    Karnataka Police Critical & High Severity Alerts
+                </h1>
+                <p class="text-xs text-slate-400">State Command Center • Real-Time High-Priority Incident Feed</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="px-3.5 py-2 bg-rose-500/10 text-rose-400 border border-rose-500/30 rounded-xl text-xs font-bold flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> Live Broadcast Feed
+            </span>
+        </div>
+    </div>
+
+    <!-- Alert Cards Directory -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+        
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <h2 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-bell text-amber-400"></i> Active Critical Security Incidents
+            </h2>
+            <span class="text-xs text-slate-400 font-mono">Total High Priority: {{ alert_crimes|length }}</span>
+        </div>
+
+        {% if alert_crimes %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for crime in alert_crimes %}
+            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 hover:border-rose-500/40 transition space-y-3 shadow-lg">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 text-[10px] font-extrabold uppercase rounded-lg border {% if crime.severity == 'Critical' %}bg-rose-500/20 text-rose-300 border-rose-500/40{% else %}bg-amber-500/20 text-amber-300 border-amber-500/40{% endif %}">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i> {{ crime.severity }} Severity
+                    </span>
+                    <span class="text-xs font-mono font-bold text-amber-400">{{ crime.fir_number }}</span>
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-bold text-white">
+                        <a href="{% url 'crime_detail' crime.crime_id %}" class="hover:underline hover:text-amber-400 transition">
+                            {{ crime.title }}
+                        </a>
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1 line-clamp-2">{{ crime.description }}</p>
+                </div>
+
+                <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                    <div class="space-y-0.5">
+                        <span class="text-slate-400 font-semibold text-[11px]"><i class="fa-solid fa-location-dot text-rose-400 mr-1"></i> {{ crime.area }}, {{ crime.district }}</span>
+                        <p class="text-[10px] text-slate-500">Category: <strong class="text-slate-300">{{ crime.crime_type }}</strong></p>
+                    </div>
+                    <a href="{% url 'crime_detail' crime.crime_id %}" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-xs transition">
+                        View FIR &rarr;
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Default Karnataka Police Demo Alerts if database has no critical crimes -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-950 p-5 rounded-2xl border border-rose-500/30 space-y-3 shadow-lg">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 text-[10px] font-extrabold uppercase rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i> Critical Severity
+                    </span>
+                    <span class="text-xs font-mono font-bold text-amber-400">ALERT #KSP-882</span>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-white">Armed Robbery at Commercial Bank Outlet</h3>
+                    <p class="text-xs text-slate-400 mt-1">Armed suspects entered Koramangala 5th Block branch. Emergency response deployed.</p>
+                </div>
+                <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                    <span class="text-slate-400 font-semibold text-[11px]"><i class="fa-solid fa-location-dot text-rose-400 mr-1"></i> Koramangala, Bengaluru</span>
+                    <span class="text-rose-400 font-bold text-[11px]">ACTIVE ALERTS</span>
+                </div>
+            </div>
+
+            <div class="bg-slate-950 p-5 rounded-2xl border border-amber-500/30 space-y-3 shadow-lg">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 text-[10px] font-extrabold uppercase rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i> High Severity
+                    </span>
+                    <span class="text-xs font-mono font-bold text-amber-400">ALERT #KSP-883</span>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-white">Statewide Cyber Financial Fraud Ring Alert</h3>
+                    <p class="text-xs text-slate-400 mt-1">Multiple phishing reports detected targeting banking customers in Bengaluru Central.</p>
+                </div>
+                <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                    <span class="text-slate-400 font-semibold text-[11px]"><i class="fa-solid fa-location-dot text-rose-400 mr-1"></i> Bengaluru Central</span>
+                    <span class="text-amber-400 font-bold text-[11px]">INVESTIGATION ACTIVE</span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

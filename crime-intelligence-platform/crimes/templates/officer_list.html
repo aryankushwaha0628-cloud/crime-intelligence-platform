@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Police Officers Directory - KSP-CIIMS{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Header Action Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#070F22] p-4 rounded-2xl border border-slate-800/80 shadow-md">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold">
+                <i class="fa-solid fa-user-shield text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold text-white">Karnataka Police Officers Directory</h1>
+                <p class="text-xs text-slate-400">Personnel Roster & Investigating Officers • State Crime Records Bureau</p>
+            </div>
+        </div>
+        <span class="text-xs text-slate-400">Active Personnel: <strong class="text-amber-400 font-mono">{{ officers.count }}</strong></span>
+    </div>
+
+    <!-- Officers Grid -->
+    {% if officers %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {% for officer in officers %}
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between hover:border-amber-500/40 transition group">
+            <div class="space-y-4">
+                <div class="flex items-center gap-3">
+                    {% if officer.photo %}
+                        <img src="{{ officer.photo.url }}" class="w-14 h-14 rounded-xl object-cover border border-amber-500/40">
+                    {% elif officer.photo_url %}
+                        <img src="{{ officer.photo_url }}" class="w-14 h-14 rounded-xl object-cover border border-amber-500/40">
+                    {% else %}
+                        <div class="w-14 h-14 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 font-bold text-lg">
+                            {{ officer.name|slice:":2"|upper }}
+                        </div>
+                    {% endif %}
+                    <div class="flex-1 min-w-0">
+                        <span class="px-2 py-0.5 text-[9px] font-bold uppercase rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                            {{ officer.rank }}
+                        </span>
+                        <h3 class="text-sm font-bold text-white truncate group-hover:text-amber-400 transition mt-1">{{ officer.name }}</h3>
+                        <p class="text-[11px] font-mono text-amber-400/90">{{ officer.badge_number }}</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1.5 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Designation:</span>
+                        <span class="font-semibold text-slate-200 truncate max-w-[120px]">{{ officer.designation }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Station:</span>
+                        <span class="font-semibold text-slate-200 truncate max-w-[120px]">{{ officer.station }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">District:</span>
+                        <span class="font-semibold text-slate-200">{{ officer.district }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Phone:</span>
+                        <span class="font-mono text-slate-300">{{ officer.phone }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-4 mt-4 border-t border-slate-800 flex items-center justify-between">
+                <span class="text-[10px] text-slate-400">Role: <strong class="text-amber-400">{{ officer.role }}</strong></span>
+                <a href="{% url 'officer_detail' officer.officer_id %}" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1">
+                    Profile &rarr;
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-12 text-center text-slate-400">
+        <i class="fa-solid fa-users-slash text-4xl text-slate-600 mb-3"></i>
+        <h3 class="text-base font-bold text-white">No Officers Found</h3>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

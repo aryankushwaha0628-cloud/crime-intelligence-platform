@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Evidence Vault - KSP-CIIMS{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Top Action Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#070F22] p-4 rounded-2xl border border-slate-800/80 shadow-md">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold">
+                <i class="fa-solid fa-boxes-stacked text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold text-white">Karnataka Police Evidence Vault</h1>
+                <p class="text-xs text-slate-400">Forensic Assets, Physical Evidence & Chain of Custody Audit Logs</p>
+            </div>
+        </div>
+        <div>
+            <a href="{% url 'add_evidence' %}" class="px-4 py-2.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i> Register New Evidence
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+        <form method="GET" class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+            <input type="text" name="search" value="{{ search_query|default:'' }}" placeholder="Search by Title, ID, Description..."
+                   class="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white outline-none focus:border-amber-500 w-full sm:w-64">
+            
+            <select name="type" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-amber-500">
+                <option value="">All Evidence Types</option>
+                <option value="Image" {% if type_filter == 'Image' %}selected{% endif %}>Image / Photograph</option>
+                <option value="Video" {% if type_filter == 'Video' %}selected{% endif %}>Video Footage</option>
+                <option value="Audio" {% if type_filter == 'Audio' %}selected{% endif %}>Audio Recording</option>
+                <option value="PDF" {% if type_filter == 'PDF' %}selected{% endif %}>PDF / Document</option>
+                <option value="Weapon Photo" {% if type_filter == 'Weapon Photo' %}selected{% endif %}>Weapon Photo</option>
+                <option value="Fingerprint" {% if type_filter == 'Fingerprint' %}selected{% endif %}>Fingerprint</option>
+                <option value="Forensic Report" {% if type_filter == 'Forensic Report' %}selected{% endif %}>Forensic Report</option>
+                <option value="Statement" {% if type_filter == 'Statement' %}selected{% endif %}>Statement</option>
+            </select>
+
+            <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-semibold rounded-xl border border-slate-700 transition">
+                Filter Vault
+            </button>
+        </form>
+        <span class="text-xs text-slate-400">Total Secured Items: <strong class="text-amber-400 font-mono">{{ evidences.count }}</strong></span>
+    </div>
+
+    <!-- Evidence Items Grid -->
+    {% if evidences %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for item in evidences %}
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between hover:border-amber-500/40 transition">
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 text-[10px] font-bold uppercase rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                        <i class="fa-solid {% if item.evidence_type == 'Image' or item.evidence_type == 'Weapon Photo' %}fa-image{% elif item.evidence_type == 'Video' %}fa-video{% elif item.evidence_type == 'Audio' %}fa-microphone{% elif item.evidence_type == 'Fingerprint' %}fa-fingerprint{% else %}fa-file-lines{% endif %} mr-1"></i>
+                        {{ item.evidence_type }}
+                    </span>
+                    <span class="font-mono text-xs font-bold text-slate-400">#{{ item.evidence_id }}</span>
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-bold text-white">{{ item.title }}</h3>
+                    <p class="text-xs text-slate-400 mt-1 line-clamp-3 leading-relaxed">{{ item.description }}</p>
+                </div>
+
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800/80 space-y-1.5 text-[11px]">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Linked Case / FIR:</span>
+                        {% if item.crime %}
+                            <a href="{% url 'crime_detail' item.crime.crime_id %}" class="font-mono font-bold text-amber-400 hover:underline">{{ item.crime.fir_number }}</a>
+                        {% else %}
+                            <span class="text-slate-500">Unlinked</span>
+                        {% endif %}
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Suspect Dossier:</span>
+                        {% if item.criminal %}
+                            <a href="{% url 'suspect_detail' item.criminal.suspect_id %}" class="font-bold text-blue-400 hover:underline">{{ item.criminal.name }}</a>
+                        {% else %}
+                            <span class="text-slate-500">General Evidence</span>
+                        {% endif %}
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Uploaded By:</span>
+                        <span class="text-slate-200 font-semibold">{{ item.uploaded_by.name|default:"State Officer" }}</span>
+                    </div>
+                </div>
+
+                <!-- Chain of Custody Audit -->
+                <div class="text-[10px] text-slate-400 bg-slate-950/60 p-2.5 rounded-lg border border-slate-800">
+                    <span class="font-bold text-amber-400 uppercase tracking-wider block mb-0.5"><i class="fa-solid fa-link text-[9px]"></i> Chain of Custody Log</span>
+                    <span class="line-clamp-2">{{ item.chain_of_custody }}</span>
+                </div>
+            </div>
+
+            <div class="pt-4 mt-4 border-t border-slate-800 flex items-center justify-between text-xs">
+                <span class="text-emerald-400 font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-circle-check"></i> {{ item.verification_status }}
+                </span>
+                <span class="text-[10px] text-slate-500 font-mono">{{ item.upload_date|date:"Y-m-d H:i" }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-12 text-center">
+        <i class="fa-solid fa-box-open text-4xl text-slate-600 mb-3"></i>
+        <h3 class="text-base font-bold text-white">No Evidence Items Found</h3>
+        <p class="text-xs text-slate-400 mt-1">Try resetting your filter or register new evidence items to the state vault.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

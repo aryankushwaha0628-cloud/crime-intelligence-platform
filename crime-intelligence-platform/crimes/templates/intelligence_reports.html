@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}State Intelligence Reports - KSP-CIIMS{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Header Action Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#070F22] p-4 rounded-2xl border border-slate-800/80 shadow-md">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold">
+                <i class="fa-solid fa-file-invoice text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold text-white">Karnataka State Crime Intelligence Reports</h1>
+                <p class="text-xs text-slate-400">State Crime Records Bureau • Automated Analytical Summaries</p>
+            </div>
+        </div>
+        <button onclick="window.print()" class="px-4 py-2 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white text-xs font-bold rounded-xl shadow-lg transition flex items-center gap-2">
+            <i class="fa-solid fa-print"></i> Print Executive Report
+        </button>
+    </div>
+
+    <!-- Summary KPI Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl shadow-xl">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="bg-blue-500/10 text-blue-400 p-2.5 rounded-xl border border-blue-500/30">
+                    <i class="fa-solid fa-folder-open text-base"></i>
+                </div>
+                <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Total FIR Cases</p>
+            </div>
+            <h2 class="text-3xl font-extrabold text-white font-mono mt-1">{{ total_crimes|default:"0" }}</h2>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl shadow-xl">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="bg-amber-500/10 text-amber-400 p-2.5 rounded-xl border border-amber-500/30">
+                    <i class="fa-solid fa-clock-rotate-left text-base"></i>
+                </div>
+                <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Active Investigations</p>
+            </div>
+            <h2 class="text-3xl font-extrabold text-white font-mono mt-1">{{ active_cases|default:"0" }}</h2>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl shadow-xl">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="bg-rose-500/10 text-rose-400 p-2.5 rounded-xl border border-rose-500/30">
+                    <i class="fa-solid fa-triangle-exclamation text-base"></i>
+                </div>
+                <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">High / Critical Cases</p>
+            </div>
+            <h2 class="text-3xl font-extrabold text-rose-400 font-mono mt-1">{{ high_severity|default:"0" }}</h2>
+        </div>
+    </div>
+
+    <!-- Key Insights & AI Recommendations -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <h3 class="text-xs font-bold text-white uppercase tracking-wider mb-6 flex items-center gap-2 border-b border-slate-800 pb-3">
+                <i class="fa-solid fa-magnifying-glass-chart text-amber-400"></i> State Intelligence Insights
+            </h3>
+            
+            <div class="space-y-6 text-xs">
+                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                    <h4 class="text-slate-400 font-semibold uppercase text-[10px] mb-1">Highest Crime Rate Area</h4>
+                    <div class="text-base text-white font-bold">
+                        {% if top_area %}
+                            <span>{{ top_area.area }}</span> 
+                            <span class="text-amber-400 text-xs font-mono ml-2">({{ top_area.total }} incidents recorded)</span>
+                        {% else %}
+                            No Area Data
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                    <h4 class="text-slate-400 font-semibold uppercase text-[10px] mb-1">Dominant Crime Type</h4>
+                    <div class="text-base text-white font-bold">
+                        {% if top_crime_type %}
+                            <span>{{ top_crime_type.crime_type }}</span> 
+                            <span class="text-amber-400 text-xs font-mono ml-2">({{ top_crime_type.total }} active FIRs)</span>
+                        {% else %}
+                            No Crime Type Data
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-slate-900 to-slate-950 border border-amber-500/30 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+            <div>
+                <div class="w-10 h-10 bg-amber-500/10 text-amber-400 rounded-xl border border-amber-500/30 flex items-center justify-center text-lg mb-4">
+                    <i class="fa-regular fa-lightbulb"></i>
+                </div>
+                <h3 class="text-white font-bold text-sm uppercase tracking-wider mb-2">State AI Executive Recommendation</h3>
+                <p class="text-xs text-slate-300 leading-relaxed bg-slate-950 p-4 rounded-xl border border-slate-800">
+                    Deploy 3 additional mobile patrol units to top hotspot zones in Bengaluru Central & Koramangala. Enhance CCTV automated license plate recognition (ANPR) monitoring along state border highways to track repeat offenders with active warrants.
+                </p>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+                <span>Karnataka SCRB Analytical Engine</span>
+                <span class="font-mono text-amber-400">v2.4 Ready</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
